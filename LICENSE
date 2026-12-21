@@ -1,0 +1,33 @@
+Fernweh
+Copyright (c) 2026 Dennis Junger. All rights reserved.
+
+The source code of Fernweh (index.html, build_map.py, the example trip
+files and all other files written for this project) is proprietary.
+You may view it and use the Fernweh web page as offered by the author.
+You may not copy, modify, distribute, sublicense, host, sell or reuse
+this code or substantial parts of it, in whole or in part, without the
+author's prior written permission.
+
+Making the repository visible on GitHub grants only the rights required
+by the GitHub Terms of Service (viewing and forking on GitHub). It grants
+no further licence.
+
+Third-party material keeps its own licence and is not covered by the
+restriction above:
+- flaggen/: flag-icons by Panayiotis Lipiridis, MIT licence
+  (flaggen/LICENSE.txt)
+- laender.json: derived from Natural Earth, public domain
+- fotos/: Wikimedia Commons images, licence and author per image in
+  fotos/fotos.json and README.md
+- musik/fluffing-a-duck.mp3: "Fluffing a Duck" by Kevin MacLeod
+  (incompetech.com), CC BY 4.0
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+---
+
+Deutsch: Der Code von Fernweh ist urheberrechtlich geschützt, alle Rechte
+vorbehalten. Ansehen und Nutzen der Seite ist erlaubt; Kopieren, Ändern,
+Weitergeben oder eigenes Hosten nur mit schriftlicher Erlaubnis des Autors.
+Fremde Bestandteile (Flaggen, Kartendaten, Fotos, Musik) behalten ihre
+eigenen Lizenzen.
