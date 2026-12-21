@@ -19,6 +19,8 @@ restriction above:
 - laender.json: derived from Natural Earth, public domain
 - fotos/: Wikimedia Commons images, licence and author per image in
   fotos/fotos.json and README.md
+- musik/auld-lang-syne.mp3: "Auld Lang Syne", United States Air Force Band
+  of Mid-America (2020), work of the U.S. government, public domain
 - musik/fluffing-a-duck.mp3: "Fluffing a Duck" by Kevin MacLeod
   (incompetech.com), CC BY 4.0
 

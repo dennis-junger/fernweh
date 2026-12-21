@@ -54,7 +54,8 @@ Dann `http://localhost:8000` öffnen.
 - Code: © 2026 Dennis Junger, alle Rechte vorbehalten. Kopieren, Ändern oder eigenes Hosten nur mit Erlaubnis, siehe `LICENSE`.
 - Ländergrenzen: [Natural Earth](https://www.naturalearthdata.com/), gemeinfrei.
 - Flaggen: [flag-icons](https://github.com/lipis/flag-icons) von Panayiotis Lipiridis, MIT-Lizenz (`flaggen/LICENSE.txt`).
-- Musik: „Fluffing a Duck“ Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+- Musik (Standard): „Auld Lang Syne“, gespielt von Starlifter and Roots in Blue, United States Air Force Band of Mid-America, Album *The Spirit of the Season* (2020). Werk der US-Regierung, gemeinfrei. [Quelle](https://commons.wikimedia.org/wiki/File:Auld_Land_Syne_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3)
+- Musik (Alternative): „Fluffing a Duck“ Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 - Fotos von Wikimedia Commons:
 
 | Ort | Urheber | Lizenz | Quelle |
