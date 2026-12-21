@@ -81,7 +81,10 @@ body.drop #stage{outline:6px dashed #fff;outline-offset:-14px}
 </div>
 <label class="check" style="margin-top:8px" data-en="Show trip names as headings"><input id="names" type="checkbox" checked>Reisenamen als Überschrift zeigen</label>
 <div class="row" style="margin-top:12px"><button id="addsong" data-en="Choose song">Song wählen</button><button id="nosong" hidden data-en="Remove song">Song entfernen</button></div>
-<label id="sstart" hidden style="display:block;margin-top:10px;font-size:14px;color:var(--soft)"><span data-en="Song starts at">Song startet bei</span> <b id="sval">0:00</b><input id="soff" type="range" style="width:100%;height:44px" min="0" max="0" step="1" value="0"></label><input id="songfile" type="file" accept="audio/*" hidden><p id="smsg" class="note" style="margin-top:6px" data-en="A song plays along and goes into the video. If it is shorter than the video it starts again; at the end it fades out.">Ein Song läuft beim Abspielen mit und kommt mit ins Video. Ist er kürzer als das Video, beginnt er von vorn; am Ende wird er ausgeblendet.</p>
+<div id="sstart" hidden style="margin-top:10px;font-size:14px;color:var(--soft)">
+<label style="display:block"><span data-en="Song starts at">Song startet bei</span> <b id="sval">0:00</b><input id="soff" type="range" min="0" max="0" step="1" value="0" style="width:100%;height:44px"></label>
+<label style="display:block"><span data-en="Song ends at (cut)">Song endet bei (Schnitt)</span> <b id="eval">0:00</b><input id="send" type="range" min="1" max="1" step="1" value="1" style="width:100%;height:44px"></label>
+<label class="check"><input id="sloop" type="checkbox" checked><span style="font-size:20px;line-height:1">∞</span> <span data-en="Loop the section until the video ends">Ausschnitt bis zum Videoende wiederholen</span></label></div><input id="songfile" type="file" accept="audio/*" hidden><p id="smsg" class="note" style="margin-top:6px" data-en="A song plays along and goes into the video. If it is shorter than the video it starts again; at the end it fades out.">Ein Song läuft beim Abspielen mit und kommt mit ins Video. Ist er kürzer als das Video, beginnt er von vorn; am Ende wird er ausgeblendet.</p>
 <ul id="legend" aria-label="Farben der Verkehrsmittel" data-en-aria="Colours of the transport modes"></ul>
 <div class="row" style="margin-top:12px"><button id="rec" class="main" data-en="Record video">Video aufnehmen</button></div>
 <p id="rmsg" class="note" role="status" style="margin-top:8px"></p>
@@ -300,19 +303,20 @@ function draw(){
 /* --- song --- */
 function graph(){if(!song)return null;try{if(!au){const A=self.AudioContext||self.webkitAudioContext;const c=new A(),g=c.createGain(),d=c.createMediaStreamDestination();g.connect(c.destination);g.connect(d);au={c,g,d}}
  if(au.el!==song){au.src?.disconnect();au.src=au.c.createMediaElementSource(song);au.src.connect(au.g);au.el=song}au.c.resume();return au}catch(e){return null}}
-function sync(on){if(!song)return;if(on){graph();if(au)au.g.gain.value=1;song.currentTime=song.duration?(sOff+t)%song.duration:0;song.play().catch(()=>{})}else song.pause()}
-const DEF={src:'musik/fluffing-a-duck.mp3',get name(){return TR('„Fluffing a Duck“ von Kevin MacLeod (incompetech.com), CC BY 4.0','“Fluffing a Duck” by Kevin MacLeod (incompetech.com), CC BY 4.0')}};let own=false,sOff=0;
+function sync(on){if(!song)return;if(on){graph();if(au)au.g.gain.value=1;song.currentTime=song.duration?sPos(t):0;if($('sloop').checked||t<sLen())song.play().catch(()=>{})}else song.pause()}
+const DEF={src:'musik/fluffing-a-duck.mp3',get name(){return TR('„Fluffing a Duck“ von Kevin MacLeod (incompetech.com), CC BY 4.0','“Fluffing a Duck” by Kevin MacLeod (incompetech.com), CC BY 4.0')}};let own=false,sOff=0,sEnd=0;
+const sLen=()=>Math.max(1,(sEnd||song?.duration||1)-sOff),sPos=x=>$('sloop').checked?sOff+x%sLen():sOff+Math.min(x,sLen());
 function dropSong(){if(song){song.pause();if(song.src.startsWith('blob:'))URL.revokeObjectURL(song.src)}song=null}
-function addSong(f){if(!f||rec)return;run(false);dropSong();sOff=0;$('soff').value=0;$('sval').textContent='0:00';own=f!==DEF;song=new Audio(own?URL.createObjectURL(f):f.src);song.loop=true;song.preload='auto';
+function addSong(f){if(!f||rec)return;run(false);dropSong();sOff=0;sEnd=0;$('soff').value=0;$('sval').textContent='0:00';own=f!==DEF;song=new Audio(own?URL.createObjectURL(f):f.src);song.loop=false;song.preload='auto';
  song.onerror=()=>{$('smsg').textContent=TR('Diese Datei lässt sich hier nicht abspielen. Nimm MP3, M4A oder WAV.','This file cannot be played here. Use MP3, M4A or WAV.');song=null;$('nosong').hidden=true;$('sstart').hidden=true;$('sstart').hidden=true};
- song.onloadedmetadata=()=>{$('soff').max=Math.max(0,Math.floor(song.duration)-5);$('sstart').hidden=false;$('smsg').textContent=`Song: ${f.name}, ${mmss(song.duration)}.`+(own?'':TR(' Nenne ihn so auch in der Videobeschreibung.',' Credit it like this in your video description too.'))};$('nosong').hidden=false;try{localStorage.setItem('reisekarte-song','1')}catch(e){}}
+ song.onloadedmetadata=()=>{const d=Math.floor(song.duration);$('soff').max=Math.max(0,d-1);$('send').max=d;$('send').value=d;sEnd=d;$('eval').textContent=mmss(d);$('sstart').hidden=false;$('smsg').textContent=`Song: ${f.name}, ${mmss(song.duration)}.`+(own?'':TR(' Nenne ihn so auch in der Videobeschreibung.',' Credit it like this in your video description too.'))};$('nosong').hidden=false;try{localStorage.setItem('reisekarte-song','1')}catch(e){}}
 
 /* --- player --- */
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function clock(){$('time').textContent=`${mmss(t)} / ${mmss(T)}`;$('seek').value=T?t/T*1000:0}
 function setT(v){t=clamp(v,0,T);clock();draw()}
 function run(on){const was=playing;playing=on;$('play').textContent=on?'Pause':TR('Abspielen','Play');if(on){if(t>=T-.05)t=0;last=0;requestAnimationFrame(tick)}if(on!==was)sync(on)}
-function tick(n){if(!playing)return;if(last)t+=Math.min((n-last)/1000,rec?1:.1);last=n;if(au&&song)au.g.gain.value=clamp((T-t)/2.5,0,1);if(t>=T){t=T;run(false);clock();draw();if(rec)setTimeout(()=>rec?.stop(),250);return}clock();draw();if(rec)$('rmsg').textContent=TR(`Aufnahme läuft, noch ${mmss(T-t)}. Lass die Seite offen.`,`Recording, ${mmss(T-t)} left. Keep the page open.`);requestAnimationFrame(tick)}
+function tick(n){if(!playing)return;if(last)t+=Math.min((n-last)/1000,rec?1:.1);last=n;if(au&&song)au.g.gain.value=clamp((T-t)/2.5,0,1);if(song&&!song.paused&&song.currentTime>=sOff+sLen()-.03){if($('sloop').checked)song.currentTime=sOff;else song.pause()}if(t>=T){t=T;run(false);clock();draw();if(rec)setTimeout(()=>rec?.stop(),250);return}clock();draw();if(rec)$('rmsg').textContent=TR(`Aufnahme läuft, noch ${mmss(T-t)}. Lass die Seite offen.`,`Recording, ${mmss(T-t)} left. Keep the page open.`);requestAnimationFrame(tick)}
 function size(big){const s={'9:16':[1080,1920],'1:1':[1080,1080],'16:9':[1920,1080]}[$('fmt').value],k=big?1:2/3;cv.width=s[0]*k;cv.height=s[1]*k;const p=T?t/T:0;plan();setT(p*T)}
 function lock(on){document.querySelectorAll('aside button,aside select,aside input,textarea,#play,#seek').forEach(e=>{if(e.id!=='rec')e.disabled=on});$('rec').textContent=on?TR('Aufnahme abbrechen','Stop recording'):TR('Video aufnehmen','Record video')}
 let cancel=false;
@@ -371,7 +375,10 @@ $('frame').oninput=()=>{draw();store()};$('names').onchange=()=>{const p=T?t/T:0
 $('fmt').onchange=()=>{size(false);store()};$('look').onchange=()=>{draw();store()};$('speed').onchange=()=>{const p=T?t/T:0;plan();setT(p*T);store()};
 $('all').onclick=()=>{off.clear();list();plan();setT(0);store()};$('none').onclick=()=>{run(false);off=new Set(trips.keys());list();plan();setT(0);store()};
 $('pick').onclick=()=>$('file').click();$('newtrip').onclick=()=>{run(false);const R=trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum,ort:s.ort,lat:s.lat,lon:s.lon,mittel:s.m||'',art:s.via?'umstieg':''}))),h=trips[0]?.stops[0]||{ort:'Berlin',lat:52.52,lon:13.405},n=TR('Neue Reise ','New trip ')+(trips.length+1);openEd.add(n);R.push([{reise:n,ort:h.ort,lat:h.lat,lon:h.lon,datum:''},{reise:n,ort:'',lat:h.lat+.5,lon:h.lon+.5,datum:'',mittel:'auto'}]);edit(R,TR('Neue Reise angelegt. Gib die Orte ein.','New trip added. Enter the places.'));$('legs').lastChild.scrollIntoView({block:'center'})};
-$('soff').oninput=()=>{sOff=+$('soff').value;$('sval').textContent=mmss(sOff);if(song&&!song.paused)song.currentTime=(sOff+t)%song.duration;else if(song&&!rec){song.currentTime=sOff;song.play().catch(()=>{});clearTimeout(window.pv);window.pv=setTimeout(()=>{if(!playing)song.pause()},2500)}};
+function cut(src){sOff=+$('soff').value;sEnd=+$('send').value;if(sEnd<=sOff){if(src==='send'){sOff=Math.max(0,sEnd-1);$('soff').value=sOff}else{sEnd=Math.min(+$('send').max,sOff+1);$('send').value=sEnd}}
+ $('sval').textContent=mmss(sOff);$('eval').textContent=mmss(sEnd);if(!song||rec)return;
+ if(playing)song.currentTime=sPos(t);else{song.currentTime=src==='send'?Math.max(sOff,sEnd-3):sOff;song.play().catch(()=>{});clearTimeout(window.pv);window.pv=setTimeout(()=>{if(!playing)song.pause()},2500)}}
+$('soff').oninput=()=>cut('soff');$('send').oninput=()=>cut('send');$('sloop').onchange=()=>{if(song&&playing)sync(true)};
 $('lang').onclick=()=>{EN=!EN;try{localStorage.setItem('fernweh-lang',EN?'en':'de')}catch(e){}lang();list();$('legend').replaceChildren(...Object.keys(MC).map(k=>{const li=document.createElement('li'),i=document.createElement('i');i.style.background=MC[k];li.append(i,MN[k]);return li}));if(song&&!own)$('smsg').textContent=`Song: ${DEF.name}.`;assign();draw()};
 $('route').onclick=()=>{run(false);fromPhotos()};$('addpics').onclick=()=>$('picfile').click();
 $('picfile').onchange=e=>{addPics(e.target.files);e.target.value=''};$('clearpics').onclick=()=>{run(false);pics.forEach(p=>p.img.close());pics=[];assign();plan();setT(0)};
