@@ -65,7 +65,7 @@ select,input:not([type=checkbox],[type=range],[type=color],[type=file]){width:10
 .more[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .editor{display:flex;flex-direction:column;padding:4px 0 16px}
 .ed{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}.ed .w{grid-column:1/-1}.ed label{font-size:13px;color:var(--soft)}.ed input,.ed select{color:var(--ink);font-size:16px;display:block}.ed label.check{font-size:15px}.ed button{align-self:end}
-.editor>label{font-size:13px;color:var(--soft)}.editor>label input{display:block;font-size:16px;color:var(--ink)}.editor>.row{margin-top:12px}
+.editor>label{font-size:13px;color:var(--soft)}.editor>label input{display:block;font-size:16px;color:var(--ink)}.editor>.row{margin-top:12px}.tomap{margin-top:12px}
 summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--soft)}
 details p{margin-bottom:10px}code{overflow-wrap:anywhere}
 textarea{width:100%;height:220px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px;font:16px/1.45 ui-monospace,monospace;white-space:pre;overflow:auto}
@@ -107,7 +107,18 @@ input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-rad
 #prog{width:100%;height:10px;accent-color:var(--red)}
 #savebox{display:flex;flex-direction:column;align-items:flex-start;gap:10px}#savebox .main{width:100%;min-height:52px}
 .credits{padding-bottom:16px}.credits summary{font-weight:400;font-size:14px}
+#pk{width:min(1040px,94vw);height:min(860px,92vh);max-width:none;max-height:none;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--bg);color:var(--ink)}
+#pk[open]{display:flex;flex-direction:column}#pk::backdrop{background:rgba(0,20,26,.6)}
+#pkhead{display:flex;align-items:center;gap:8px;padding:8px 12px}#pkhead h2{flex:1;font-size:18px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pkhead .quiet{padding:9px 4px}
+#pkform{display:flex;gap:8px;padding:0 12px 8px}#pkform button{flex:none}
+#pkwrap{position:relative;flex:1;min-height:0}#pkmap{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none;touch-action:none;cursor:crosshair}
+#pkzoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}#pkzoom button{width:48px;height:48px;padding:0;font-size:24px;line-height:1;background:#fff;color:#08323a;box-shadow:0 2px 8px rgba(0,28,40,.3)}
+#pkbar{display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}#pkhint{font-weight:600}
+#pkstop{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}#pkstop label{font-size:13px;color:var(--soft)}#pkstop :is(input,select){display:block;font-size:16px;color:var(--ink)}#pkstop :is(.w,.row){grid-column:1/-1}
+html:has(#pk[open]){overflow:hidden}
+@media(max-height:520px){#pkform{display:none}#pkstop{grid-template-columns:2fr 1fr 1fr auto;align-items:end}#pkstop :is(.w,.row){grid-column:auto}}
 @media(max-width:860px){
+#pk{width:100vw;height:100vh;height:100dvh;border-radius:0;margin:0}
 html{scroll-padding:calc(32vh + 90px) 0 90px}
 main{display:block;height:auto}
 #stage{position:sticky;top:0;z-index:2;padding:8px 12px 4px}
@@ -157,7 +168,7 @@ header{padding-top:14px}h1{font-size:28px}
 <div class="row"><button id="all" class="quiet" data-en="Select all">Alle wählen</button><button id="none" class="quiet" data-en="Select none">Keine wählen</button></div>
 <p id="msg" role="status"></p>
 <div id="legs"><ul id="trips"></ul></div>
-<div class="row"><button id="newtrip" data-en="New trip">Neue Reise</button></div>
+<button id="newtrip" data-en="New trip: tap places on the map">Neue Reise: Orte auf der Karte antippen</button>
 <details id="edit"><summary data-en="Advanced: trip data as CSV">Für Fortgeschrittene: Daten als CSV</summary>
 <p class="note" data-en-html="One line per stop. &lt;code&gt;mittel&lt;/code&gt; is how you arrived there: flug (plane), zug (train), bus, auto (car), schiff (ship), kanu (canoe), rad (bike) or fuss (on foot). &lt;code&gt;umstieg&lt;/code&gt; in the last column marks a transfer. For big cities lat and lon may stay empty.">Eine Zeile je Halt. <code>mittel</code> sagt, womit du dort angekommen bist: flug, zug, bus, auto, schiff, kanu, rad (Fahrrad) oder fuss (zu Fuß). <code>umstieg</code> in der letzten Spalte überspringt den Stopp. Bei großen Städten dürfen lat und lon leer bleiben.</p>
 <textarea id="csv" spellcheck="false" aria-label="Reisedaten als CSV" data-en-aria="Trip data as CSV"></textarea>
@@ -236,6 +247,16 @@ header{padding-top:14px}h1{font-size:28px}
 </div>
 <details class="credits"><summary data-en="Sources and licences">Quellen und Lizenzen</summary><small data-en="Map data: Natural Earth. Fallback photos: Wikimedia Commons, author and licence are on each photo. Flags: flag-icons by Panayiotis Lipiridis, MIT licence. Music: “Auld Lang Syne”, United States Air Force Band of Mid-America, public domain; “Fluffing a Duck” by Kevin MacLeod (incompetech.com), CC BY 4.0. Kilometres are straight-line distances between stops.">Kartendaten: Natural Earth. Ersatzfotos: Wikimedia Commons, Urheber und Lizenz stehen am Foto. Flaggen: flag-icons von Panayiotis Lipiridis, MIT-Lizenz. Musik: „Auld Lang Syne“, United States Air Force Band of Mid-America, gemeinfrei; „Fluffing a Duck“ von Kevin MacLeod (incompetech.com), CC BY 4.0. Kilometer sind Luftlinie zwischen den Halten.</small></details>
 </aside></main>
+<dialog id="pk" aria-labelledby="pkt">
+<div id="pkhead"><button id="pkx" class="quiet" data-en="Cancel">Abbrechen</button><h2 id="pkt"></h2><button id="pkok" class="main" data-en="Done">Fertig</button></div>
+<form id="pkform"><input id="pkq" type="text" list="pklist" autocomplete="off" enterkeyhint="done" aria-label="Ort eingeben" data-en-aria="Type a place"><datalist id="pklist"></datalist><button data-en="Add">Hinzufügen</button></form>
+<div id="pkwrap"><canvas id="pkmap" aria-label="Karte, tippe Orte an" data-en-aria="Map, tap places"></canvas>
+<div id="pkzoom"><button id="pkin" aria-label="Näher" data-en-aria="Zoom in">+</button><button id="pkout" aria-label="Weiter weg" data-en-aria="Zoom out">−</button></div></div>
+<div id="pkbar"><p id="pkhint" role="status"></p>
+<div id="pkstop" hidden><label class="w"><span data-en="Place">Ort</span><input id="pkn" autocomplete="off"></label>
+<label id="pkml"><span data-en="Transport">Verkehrsmittel</span><select id="pkm"></select></label><label><span data-en="Date">Datum</span><input id="pkd" type="date"></label>
+<div class="row"><button id="pkdel" class="quiet" data-en="Remove stop">Halt entfernen</button><button id="pkback" class="quiet" data-en="Return here at the end">Am Ende hierher zurück</button></div></div></div>
+</dialog>
 <script>{
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
 let EN=false;try{EN=(localStorage.getItem('fernweh-lang')||(navigator.language||'de').slice(0,2))!=='de'}catch(e){EN=!/^de/.test(navigator.language||'')}
@@ -252,7 +273,7 @@ const U=4096,FONT='Overpass,system-ui,sans-serif';
 const mx=l=>(l+180)/360*U,my=l=>{const s=Math.sin(Math.max(-84,Math.min(84,l))*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*U};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const km=(a,b)=>{const r=Math.PI/180,h=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(h))};
-const CITY={};'Berlin 52.52 13.405|Hamburg 53.551 9.994|München 48.137 11.575|Köln 50.938 6.96|Frankfurt 50.11 8.682|Stuttgart 48.776 9.183|Leipzig 51.34 12.375|Dresden 51.05 13.737|Magdeburg 52.121 11.628|Tübingen 48.521 9.058|Wien 48.208 16.373|Zürich 47.377 8.541|Prag 50.075 14.437|Warschau 52.23 21.012|Krakau 50.065 19.945|Danzig 54.352 18.646|Breslau 51.108 17.039|Posen 52.406 16.925|Stettin 53.429 14.553|Łódź 51.759 19.456|Budapest 47.498 19.04|Paris 48.857 2.352|Lyon 45.764 4.836|London 51.507 -.128|Edinburgh 55.953 -3.188|Dublin 53.35 -6.26|Amsterdam 52.368 4.904|Brüssel 50.85 4.352|Kopenhagen 55.676 12.568|Stockholm 59.329 18.069|Oslo 59.914 10.752|Helsinki 60.17 24.938|Madrid 40.417 -3.704|Barcelona 41.385 2.173|Lissabon 38.722 -9.139|Porto 41.158 -8.629|Rom 41.903 12.496|Mailand 45.464 9.19|Venedig 45.44 12.316|Neapel 40.852 14.268|Athen 37.984 23.728|Thessaloniki 40.64 22.944|Istanbul 41.008 28.978|Zagreb 45.815 15.982|Belgrad 44.787 20.457|Sofia 42.698 23.322|Bukarest 44.427 26.103|Kairo 30.044 31.236|Marrakesch 31.63 -7.99|Kapstadt -33.925 18.424|Nairobi -1.292 36.822|Dubai 25.205 55.271|Doha 25.285 51.531|Delhi 28.614 77.209|Mumbai 19.076 72.878|Bangkok 13.756 100.502|Phuket 7.88 98.392|Chiang Mai 18.788 98.985|Kuala Lumpur 3.139 101.687|Singapur 1.352 103.82|Siem Reap 13.362 103.86|Phnom Penh 11.556 104.928|Hanoi 21.028 105.854|Jakarta -6.175 106.827|Denpasar -8.65 115.217|Manila 14.6 120.984|Hongkong 22.319 114.17|Peking 39.904 116.407|Shanghai 31.23 121.474|Seoul 37.567 126.978|Tokio 35.676 139.65|Sydney -33.869 151.209|Auckland -36.848 174.763|New York 40.713 -74.006|Los Angeles 34.052 -118.244|San Francisco 37.775 -122.419|Toronto 43.653 -79.383|Mexiko-Stadt 19.433 -99.133|Bogotá 4.711 -74.072|Lima -12.046 -77.043|Buenos Aires -34.604 -58.382|São Paulo -23.551 -46.633|Rio de Janeiro -22.907 -43.173'.split('|').forEach(s=>{const m=s.match(/^(.+) (\S+) (\S+)$/);CITY[m[1].toLowerCase()]=[+m[2],+m[3]]});
+const CITY={};'Berlin 52.52 13.405|Hamburg 53.551 9.994|München 48.137 11.575|Köln 50.938 6.96|Frankfurt 50.11 8.682|Stuttgart 48.776 9.183|Leipzig 51.34 12.375|Dresden 51.05 13.737|Magdeburg 52.121 11.628|Tübingen 48.521 9.058|Wien 48.208 16.373|Zürich 47.377 8.541|Prag 50.075 14.437|Warschau 52.23 21.012|Krakau 50.065 19.945|Danzig 54.352 18.646|Breslau 51.108 17.039|Posen 52.406 16.925|Stettin 53.429 14.553|Łódź 51.759 19.456|Budapest 47.498 19.04|Paris 48.857 2.352|Lyon 45.764 4.836|London 51.507 -.128|Edinburgh 55.953 -3.188|Dublin 53.35 -6.26|Amsterdam 52.368 4.904|Brüssel 50.85 4.352|Kopenhagen 55.676 12.568|Stockholm 59.329 18.069|Oslo 59.914 10.752|Helsinki 60.17 24.938|Madrid 40.417 -3.704|Barcelona 41.385 2.173|Lissabon 38.722 -9.139|Porto 41.158 -8.629|Rom 41.903 12.496|Mailand 45.464 9.19|Venedig 45.44 12.316|Neapel 40.852 14.268|Athen 37.984 23.728|Thessaloniki 40.64 22.944|Istanbul 41.008 28.978|Zagreb 45.815 15.982|Belgrad 44.787 20.457|Sofia 42.698 23.322|Bukarest 44.427 26.103|Kairo 30.044 31.236|Marrakesch 31.63 -7.99|Kapstadt -33.925 18.424|Nairobi -1.292 36.822|Dubai 25.205 55.271|Doha 25.285 51.531|Delhi 28.614 77.209|Mumbai 19.076 72.878|Bangkok 13.756 100.502|Phuket 7.88 98.392|Chiang Mai 18.788 98.985|Kuala Lumpur 3.139 101.687|Singapur 1.352 103.82|Siem Reap 13.362 103.86|Phnom Penh 11.556 104.928|Hanoi 21.028 105.854|Jakarta -6.175 106.827|Denpasar -8.65 115.217|Manila 14.6 120.984|Hongkong 22.319 114.17|Peking 39.904 116.407|Shanghai 31.23 121.474|Seoul 37.567 126.978|Tokio 35.676 139.65|Sydney -33.869 151.209|Auckland -36.848 174.763|New York 40.713 -74.006|Los Angeles 34.052 -118.244|San Francisco 37.775 -122.419|Toronto 43.653 -79.383|Mexiko-Stadt 19.433 -99.133|Bogotá 4.711 -74.072|Lima -12.046 -77.043|Buenos Aires -34.604 -58.382|São Paulo -23.551 -46.633|Rio de Janeiro -22.907 -43.173'.split('|').forEach(s=>{const m=s.match(/^(.+) (\S+) (\S+)$/);CITY[m[1].toLowerCase()]=[+m[2],+m[3],m[1]]});
 
 let world=[],trips=[],segs=[],T=0,t=0,playing=false,last=0,rec=null,csvText='',home='',off=new Set(),video=null,dl=null,pics=[],stock={},song=null,au=null;
 
@@ -538,7 +559,7 @@ async function give(f,out){
  catch(e){out.textContent=TR('Nicht gespeichert. Tippe noch einmal auf Speichern.','Not saved. Tap save again.')}}
 
 /* --- route from photos, legs editor --- */
-function nearCity(lat,lon){let b='',d=40;for(const k in CITY){const[a,o]=CITY[k],x=km({lat,lon},{lat:a,lon:o});if(x<d){d=x;b=k}}return b?b.replace(/(^|[\s-])\S/g,m=>m.toUpperCase()):''}
+function nearCity(lat,lon){let b='',d=40;for(const k in CITY){const[a,o]=CITY[k],x=km({lat,lon},{lat:a,lon:o});if(x<d){d=x;b=k}}return b&&CITY[b][2]}
 function fromPhotos(){const P=pics.filter(p=>p.lat!=null).sort((a,b)=>a.t<b.t?-1:1);if(P.length<2)return;
  const st=[];for(const p of P){const l=st[st.length-1];if(l&&km(l,p)<25){l.n++;l.lat+=(p.lat-l.lat)/l.n;l.lon+=(p.lon-l.lon)/l.n;l.e=p.d||l.e}else st.push({lat:p.lat,lon:p.lon,n:1,d:p.d||p.dw,e:p.d||p.dw})}
  const rows=[];let k=1,cur=[];const flush=()=>{if(!cur.length)return;const cnt={};cur.forEach(s=>{const l=landOf(s);if(l)cnt[l]=(cnt[l]||0)+s.n});const land=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
@@ -548,13 +569,15 @@ function fromPhotos(){const P=pics.filter(p=>p.lat!=null).sort((a,b)=>a.t<b.t?-1
 const openEd=new Set();
 const rcsv=R=>'reise,datum,ort,lat,lon,mittel,art\n'+R.flat().map(r=>[esc(String(r.reise)),r.datum||'',esc(String(r.ort||'')),(+r.lat).toFixed(3),(+r.lon).toFixed(3),r.mittel||'',r.art||''].join(',')).join('\n')+'\n';
 function edit(R,msg){const offN=new Set(trips.filter((_,i)=>off.has(i)).map(p=>p.name));if(load(rcsv(R.filter(t=>t.length)),'reisen.csv',true)){off=new Set(trips.map((p,i)=>offN.has(p.name)?i:-1).filter(i=>i>=0));list();plan();setT(0);store();if(msg)$('msg').textContent=msg}}
-function legs(){const R=trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum,ort:s.ort,lat:s.lat,lon:s.lon,mittel:s.m||'',art:s.via?'umstieg':''})));
+const rowsOf=()=>trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum,ort:s.ort,lat:s.lat,lon:s.lon,mittel:s.m||'',art:s.via?'umstieg':''})));
+function legs(){const R=rowsOf();
  const el=(t,a={},...k)=>{const e=document.createElement(t);Object.assign(e,a);e.append(...k);return e},fld=(lab,inp,w)=>el('label',{className:w?'w':''},lab,inp);
  $('trips').replaceChildren(...trips.map((p,pi)=>{const d=el('div',{className:'editor',id:'ed'+pi,hidden:!openEd.has(p.name)});
   const c=el('input',{type:'checkbox',id:'trip'+pi,checked:!off.has(pi)});c.onchange=()=>{c.checked?off.delete(pi):off.add(pi);plan();setT(0);store()};
   const x=el('button',{type:'button',className:'more',textContent:TR('Ändern','Edit')});x.setAttribute('aria-label',TR('Ändern: ','Edit: ')+p.name);x.setAttribute('aria-controls',d.id);x.setAttribute('aria-expanded',!d.hidden);
   x.onclick=()=>{d.hidden=!d.hidden;x.setAttribute('aria-expanded',!d.hidden);d.hidden?openEd.delete(p.name):openEd.add(p.name)};
   const nm=el('input',{value:p.name});nm.setAttribute('aria-label',TR('Name der Reise','Trip name'));nm.onchange=()=>{const v=nm.value.trim()||p.name;openEd.delete(p.name);openEd.add(v);R[pi].forEach(r=>r.reise=v);edit(R)};d.append(fld(TR('Name der Reise','Trip name'),nm,1));
+  const mp=el('button',{type:'button',className:'tomap',textContent:TR('Orte auf der Karte antippen','Tap places on the map')});mp.onclick=()=>pick(pi);d.append(mp);
   R[pi].forEach((r,i)=>{const box=el('div',{className:'ed'}),o=el('input',{value:r.ort||''}),dt=el('input',{type:'date',value:r.datum||''}),la=el('input',{type:'number',step:'0.001',value:(+r.lat).toFixed(3)}),lo=el('input',{type:'number',step:'0.001',value:(+r.lon).toFixed(3)}),del=el('button',{textContent:TR('Halt löschen','Delete stop'),type:'button'});
    o.onchange=()=>{r.ort=o.value.trim();const c=CITY[r.ort.toLowerCase()];if(c)[r.lat,r.lon]=c;edit(R,c?'':TR(`„${r.ort}“ kennt die Seite nicht. Trag Breite und Länge ein.`,`The page does not know “${r.ort}”. Enter latitude and longitude.`))};
    dt.onchange=()=>{r.datum=dt.value;edit(R)};la.onchange=()=>{if(Math.abs(+la.value)<=85){r.lat=+la.value;edit(R)}};lo.onchange=()=>{if(Math.abs(+lo.value)<=180){r.lon=+lo.value;edit(R)}};
@@ -570,6 +593,64 @@ function legs(){const R=trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum
   only.onclick=()=>{off=new Set(trips.keys());off.delete(pi);list();plan();setT(0);store();run(true)};
   add.className='quiet';rm.className='quiet';d.append(el('div',{className:'row'},only,add,rm));
   return el('li',{},el('div',{className:'trip'},el('label',{},c,el('span',{},p.name,el('small',{},`${p.stops.length} ${TR('Halte','stops')} · ${nf(p.km)} km`))),x),d)}))}
+
+/* --- map picker: every tap on the map is a stop --- */
+let pk=null,pkf=0;const pc=$('pkmap'),pq=pc.getContext('2d'),pts=new Map();
+const wrapTo=(x,c)=>x-Math.round((x-c)/U)*U,paintPick=()=>{pkf||=requestAnimationFrame(()=>{pkf=0;if(pk)drawPick()})};
+function pick(pi){if(rec||!world.length)return;run(false);const S=pi<0?[]:rowsOf()[pi];let name=trips[pi]?.name,k=trips.length+1;
+ if(!name)do name=TR('Neue Reise ','New trip ')+k++;while(trips.some(p=>p.name===name));
+ const spots=Object.values(CITY).map(([lat,lon,n])=>({n,lat,lon})),known=new Set(Object.keys(CITY));
+ for(const p of trips)for(const q of p.stops){const n=q.ort.toLowerCase();if(n&&!known.has(n)){known.add(n);spots.push({n:q.ort,lat:q.lat,lon:q.lon})}}
+ for(const c of spots){c.x=mx(c.lon);c.y=my(c.lat)}
+ pk={pi,name,S,spots,sel:S.length-1,dirty:false,hits:[],w:0,h:0};$('pkt').textContent=name;$('pkq').value='';$('pkq').placeholder=TR('Ort eingeben','Type a place');
+ $('pklist').replaceChildren(...spots.map(c=>new Option('',c.n)));$('pkm').replaceChildren(...Object.keys(MC).map(k=>new Option(MN[k],k)));
+ $('pk').showModal();pickUI();const w=pc.clientWidth,h=pc.clientHeight,P=line();
+ if(P.length){const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),a=Math.min(...X),A=Math.max(...X),b=Math.min(...Y),B=Math.max(...Y);Object.assign(pk,{x:(a+A)/2,y:(b+B)/2,s:Math.min(w/Math.max((A-a)*1.4,40),h/Math.max((B-b)*1.4,40))})}
+ else{const q=trips[0]?.stops[0]||{lat:50,lon:10};Object.assign(pk,{x:mx(q.lon),y:my(q.lat),s:w/U*7})}
+ drawPick()}
+function line(){let l=null;return pk.S.map(r=>{const x=l===null?mx(r.lon):wrapTo(mx(r.lon),l);l=x;return[x,my(r.lat)]})}
+function drawPick(){const w=pc.clientWidth,h=pc.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!w||!h)return;
+ if(pk.h&&h!==pk.h)pk.y+=(h-pk.h)/2/pk.s;pk.w=w;pk.h=h;
+ if(pc.width!==Math.round(w*d)||pc.height!==Math.round(h*d)){pc.width=Math.round(w*d);pc.height=Math.round(h*d)}
+ const s=pk.s=clamp(pk.s,Math.max(w,h)/U,40),L=LOOK[$('look').value],x0=(pk.x=((pk.x%U)+U)%U)-w/2/s,y0=(pk.y=clamp(pk.y,h/2/s,U-h/2/s))-h/2/s,lod=s>12?'fine':s>2.5?'mid':'far';
+ const base=()=>pq.setTransform(d,0,0,d,0,0),X=x=>(x-x0)*s,Y=y=>(y-y0)*s;base();pq.fillStyle=L.sea;pq.fillRect(0,0,w,h);
+ const hit=new Set(pk.S.map(r=>r.land??=landOf(r)));pq.lineJoin='round';pq.strokeStyle=L.edge;pq.lineWidth=1/s;
+ for(let k=-1;k<2;k++){pq.setTransform(d*s,0,0,d*s,(k*U-x0)*s*d,-y0*s*d);for(const c of world){pq.fillStyle=hit.has(c.n)?L.hit:L.land;for(const r of c.parts){if(r.A+k*U<x0||r.a+k*U>x0+w/s||r.B<y0||r.b>y0+h/s||(r.A-r.a)*s<1)continue;pq.fill(r[lod]);pq.stroke(r[lod])}}}
+ base();pk.hits=[];const boxes=[],P=line(),dot=(x,y,r,c)=>{pq.fillStyle=c;pq.beginPath();pq.arc(x,y,r,0,7);pq.fill()};
+ pq.lineWidth=4;pq.strokeStyle=L.route;pq.lineCap='round';for(let k=-2;k<3;k++){pq.beginPath();P.forEach(([x,y],i)=>pq[i?'lineTo':'moveTo'](X(x+k*U),Y(y)));pq.stroke()}
+ const label=(n,x,y,b)=>{pq.font=`${b?800:600} ${b?15:13}px ${FONT}`;const tw=pq.measureText(n).width,B=[x-14,y-15,x+15+tw,y+15];if(!b&&boxes.some(q=>B[0]<q[2]&&B[2]>q[0]&&B[1]<q[3]&&B[3]>q[1]))return null;boxes.push(B);
+  pq.textAlign='left';pq.textBaseline='middle';pq.lineWidth=4;pq.strokeStyle=L.land;pq.fillStyle=$('look').value==='night'?'#fff':L.ink;pq.strokeText(n,x+(b?19:9),y+1);pq.fillText(n,x+(b?19:9),y+1);return B};
+ const at=new Map();pk.S.forEach((r,i)=>{const k=(+r.lat).toFixed(2)+','+(+r.lon).toFixed(2);at.has(k)?at.get(k).push(i):at.set(k,[i])});
+ const marks=[...at.values()].map(I=>{const x=X(wrapTo(P[I[0]][0],pk.x)),y=Y(P[I[0]][1]);return{I,x,y,on:I.includes(pk.sel)}}).filter(m=>m.x>-20&&m.x<w+20&&m.y>-20&&m.y<h+20).sort((a,b)=>a.on-b.on);
+ for(const m of marks)m.box=label(pk.S[m.I[0]].ort||'',m.x,m.y,1);
+ for(const c of pk.spots){const x=X(wrapTo(c.x,pk.x)),y=Y(c.y);if(x<0||x>w||y<0||y>h||marks.some(m=>Math.hypot(m.x-x,m.y-y)<14))continue;const box=label(c.n,x,y);if(box){dot(x,y,4.5,'#fff');dot(x,y,3,L.ink);pk.hits.push({c,x,y,box})}}
+ for(const m of marks){const n=m.on?pk.sel+1:m.I[0]+1;dot(m.x,m.y,m.on?17:14,'#fff');dot(m.x,m.y,m.on?14:11,m.on?L.route:L.ink);pq.font=`800 ${m.on?15:13}px ${FONT}`;pq.textAlign='center';pq.fillStyle='#fff';pq.fillText(n,m.x,m.y+1);pk.hits.push(m)}}
+function pickUI(){const n=pk.S.length,r=pk.S[pk.sel];$('pkok').disabled=n<2;$('pkstop').hidden=!r;
+ $('pkhint').textContent=!r?TR('Tippe an, wo die Reise beginnt.','Tap where the trip starts.'):!r.ort?TR('Gib dem Ort einen Namen oder tippe den nächsten an.','Name this place or tap the next one.'):pk.sel<n-1?TR(`Halt ${pk.sel+1} von ${n}. Der nächste Ort kommt direkt danach.`,`Stop ${pk.sel+1} of ${n}. The next place goes right after it.`):n<2?TR('Tippe jetzt das nächste Ziel an.','Now tap the next destination.'):TR(`${n} Halte. Tippe das nächste Ziel an oder auf „Fertig“.`,`${n} stops. Tap the next destination or “Done”.`);
+ if(r){const p=pk.S[pk.sel-1];$('pkn').value=r.ort||'';$('pkn').placeholder=landName(r.land??=landOf(r));$('pkd').value=r.datum||'';$('pkml').hidden=!p;if(p)$('pkm').value=mode(r.mittel,km(p,r))||'auto';$('pkback').hidden=pk.sel===n-1}
+ paintPick()}
+function addStop(c){pk.S.splice(++pk.sel,0,{reise:pk.name,datum:'',ort:c.n||'',lat:c.lat,lon:c.lon,mittel:'',art:''});pk.dirty=true;pickUI();drawPick();
+ const x=wrapTo(mx(c.lon),pk.x),y=my(c.lat),mw=(pk.w/2-50)/pk.s,mh=(pk.h/2-40)/pk.s;pk.x+=x-clamp(x,pk.x-mw,pk.x+mw);pk.y+=y-clamp(y,pk.y-mh,pk.y+mh);paintPick()}
+function tapMap(x,y){let best=null,bd=26;for(const q of pk.hits){const b=q.box,d=Math.min(Math.hypot(q.x-x,q.y-y)-(q.I?6:0),b&&x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]?14:99);if(d<bd){bd=d;best=q}}
+ if(best?.I){const I=best.I;pk.sel=I[(I.indexOf(pk.sel)+1)%I.length];return pickUI()}if(best)return addStop(best.c);
+ const X=pk.x+(x-pk.w/2)/pk.s,Y=pk.y+(y-pk.h/2)/pk.s;addStop({lon:(((X/U)%1+1)%1)*360-180,lat:clamp(Math.atan(Math.sinh(Math.PI*(1-2*Y/U)))*180/Math.PI,-84,84)})}
+function zoomPick(k,x=pk.w/2,y=pk.h/2){const o=pk.s;pk.s=clamp(o*k,Math.max(pk.w,pk.h)/U,40);const q=1/o-1/pk.s;pk.x+=(x-pk.w/2)*q;pk.y+=(y-pk.h/2)*q;paintPick()}
+function closePick(save){const{pi,name,S,dirty}=pk;pk=null;pts.clear();$('pk').close();if(!save||!dirty||S.length<2)return;const R=rowsOf();pi<0?R.push(S):R[pi]=S;openEd.add(name);
+ edit(R,TR(`„${name}“ übernommen: ${S.length} Halte.`,`“${name}” saved: ${S.length} stops.`));const i=trips.findIndex(p=>p.name===name);setT(segs.find(g=>g.p===trips[i])?.t0||0);$('trips').children[i]?.scrollIntoView({block:'start'})}
+const mid=()=>{const a=[...pts.values()],n=a.length;return{x:a.reduce((v,p)=>v+p.x,0)/n,y:a.reduce((v,p)=>v+p.y,0)/n,d:n>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};let moved=false;
+pc.onpointerdown=e=>{if(e.button)return;try{pc.setPointerCapture(e.pointerId)}catch(x){}if(!pts.size)moved=false;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY,x0:e.offsetX,y0:e.offsetY});if(pts.size>1)moved=true};
+pc.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||!pk)return;if(!moved&&Math.hypot(e.offsetX-p.x0,e.offsetY-p.y0)<8)return;moved=true;const a=mid();p.x=e.offsetX;p.y=e.offsetY;const b=mid();
+ pk.x-=(b.x-a.x)/pk.s;pk.y-=(b.y-a.y)/pk.s;a.d&&b.d?zoomPick(b.d/a.d,b.x,b.y):paintPick()};
+pc.onpointerup=e=>{if(pts.delete(e.pointerId)&&!moved&&pk)tapMap(e.offsetX,e.offsetY)};pc.onpointercancel=e=>{pts.delete(e.pointerId);moved=true};
+pc.addEventListener('wheel',e=>{e.preventDefault();zoomPick(Math.exp(-clamp(e.deltaY,-120,120)/300),e.offsetX,e.offsetY)},{passive:false});
+new ResizeObserver(paintPick).observe(pc);$('pkin').onclick=()=>zoomPick(1.8);$('pkout').onclick=()=>zoomPick(1/1.8);
+$('pkx').onclick=()=>closePick(false);$('pkok').onclick=()=>closePick(true);$('pk').oncancel=e=>{e.preventDefault();if(pk)closePick(true)};$('pk').onclose=()=>{if(pk)closePick(true)};/* the phone's back gesture keeps the stops */
+$('pkform').onsubmit=e=>{e.preventDefault();const q=$('pkq').value.trim().toLowerCase(),c=pk.spots.find(c=>c.n.toLowerCase()===q);if(!q)return;
+ if(!c){$('pkhint').textContent=TR(`„${$('pkq').value.trim()}“ kenne ich nicht. Tippe den Ort auf der Karte an.`,`I don't know “${$('pkq').value.trim()}”. Tap the place on the map.`);return}$('pkq').value='';$('pkq').blur();addStop(c)};
+const setStop=(k,v)=>{const r=pk?.S[pk.sel];if(r&&r[k]!==v){r[k]=v;pk.dirty=true;paintPick()}};
+$('pkn').oninput=e=>setStop('ort',e.target.value.trim());$('pkm').onchange=e=>setStop('mittel',e.target.value);$('pkd').onchange=e=>setStop('datum',e.target.value);
+$('pkdel').onclick=()=>{pk.S.splice(pk.sel,1);pk.sel=pk.sel?pk.sel-1:pk.S.length?0:-1;pk.dirty=true;pickUI()};
+$('pkback').onclick=()=>{const r=pk.S[pk.sel];pk.sel=pk.S.length-1;addStop({n:r.ort,lat:r.lat,lon:r.lon})};
 
 /* --- controls --- */
 const TABS=[...document.querySelectorAll('[role=tab]')];let ownName='',credit='';
@@ -603,7 +684,7 @@ $('seek').oninput=e=>{run(false);t=e.target.value/1000*T;$('time').textContent=`
 $('frame').oninput=()=>{draw();store()};$('names').onchange=()=>{const p=T?t/T:0;plan();setT(p*T);store()};$('lands').onchange=()=>{plan();draw();store()};$('stock').onchange=()=>{assign();plan();setT(t);store()};
 $('fmt').onchange=()=>{size(false);store()};$('look').onchange=()=>{draw();store()};$('speed').onchange=()=>{const p=T?t/T:0;plan();setT(p*T);store()};
 $('all').onclick=()=>{off.clear();list();plan();setT(0);store()};$('none').onclick=()=>{run(false);off=new Set(trips.keys());list();plan();setT(0);store()};
-$('pick').onclick=()=>$('file').click();$('newtrip').onclick=()=>{run(false);let k=trips.length+1,n;while(trips.some(p=>p.name===(n=TR('Neue Reise ','New trip ')+k)))k++;const R=trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum,ort:s.ort,lat:s.lat,lon:s.lon,mittel:s.m||'',art:s.via?'umstieg':''}))),h=trips[0]?.stops[0]||{ort:'Berlin',lat:52.52,lon:13.405};openEd.add(n);R.push([{reise:n,ort:h.ort,lat:h.lat,lon:h.lon,datum:''},{reise:n,ort:'',lat:h.lat+.5,lon:h.lon+.5,datum:'',mittel:'auto'}]);edit(R,TR('Neue Reise angelegt. Gib die Orte ein.','New trip added. Enter the places.'));$('trips').lastChild.scrollIntoView({block:'start'})};
+$('pick').onclick=()=>$('file').click();$('newtrip').onclick=()=>pick(-1);
 function cut(src){const max=+$('send').max;sOff=Math.min(+$('soff').value,max-1);sEnd=Math.max(+$('send').value,1);$('soff').value=sOff;$('send').value=sEnd;if(sEnd<=sOff){if(src==='send'){sOff=Math.max(0,sEnd-1);$('soff').value=sOff}else{sEnd=Math.min(+$('send').max,sOff+1);$('send').value=sEnd}}
  $('sval').textContent=mmss(sOff);$('eval').textContent=mmss(sEnd);range();if(!song||rec)return;
  if(playing)song.currentTime=sPos(t);else{song.currentTime=src==='send'?Math.max(sOff,sEnd-3):sOff;song.play().catch(()=>{});clearTimeout(window.pv);window.pv=setTimeout(()=>{if(!playing)song.pause()},2500)}}
