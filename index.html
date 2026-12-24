@@ -8,47 +8,119 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#08262b);--ink:light-dark(#08323a,#eafafa);--soft:light-dark(#4b6a70,#a5c8cc);--line:light-dark(#c9dcde,#24525a);--field:light-dark(#eef7f7,#0f3a41);--sea:light-dark(#1fa9b3,#0b4a52);--red:#d91e43}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);min-height:100vh}
-#stage{background:var(--sea);padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
-#box{position:sticky;top:16px;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
-canvas{display:block;max-width:100%;max-height:calc(100vh - 120px);border-radius:14px;cursor:pointer}
-#bar{display:flex;gap:12px;align-items:center;width:100%;max-width:560px;color:#fff}
-#bar input{flex:1;accent-color:#fff;height:44px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,460px);height:100vh;height:100dvh}
+#stage{background:var(--sea);padding:20px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+#box{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+canvas{box-shadow:0 0 0 1px rgba(255,255,255,.55);display:block;max-width:100%;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);border-radius:14px;cursor:pointer}
+#bar{display:flex;gap:12px;align-items:center;width:100%;max-width:560px;color:light-dark(#08323a,#eafafa);font-weight:600}
+#play{min-width:104px;background:#fff;color:#08323a}
+#bar input{flex:1;accent-color:light-dark(#08323a,#eafafa);height:44px}
 #time{font-variant-numeric:tabular-nums;white-space:nowrap}
-aside{padding:28px max(16px,2vw) 40px;display:flex;flex-direction:column;gap:22px}
-h1{font-size:36px;line-height:1.05;margin:0;font-weight:800}h2{font-size:18px;margin:0 0 8px}
+#stage :focus-visible{outline-color:light-dark(#08323a,#fff)}
+aside{overflow-y:auto;padding:0 28px;display:flex;flex-direction:column;scroll-padding:80px 0 90px}
+header{padding:24px 0 8px;display:grid;grid-template-columns:1fr auto;align-items:center}
+header p{grid-column:1/-1;color:var(--soft)}
+h1{font-size:34px;line-height:1.1;margin:0;font-weight:800}h2{font-size:22px;line-height:1.25;margin:0;font-weight:800}h3{font-size:16px;margin:0 0 8px;font-weight:800}
 p{margin:0}small,.note{color:var(--soft);font-size:14px}
-button,select,textarea{font:inherit;color:inherit}
-button,.btn{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-weight:600}
-button.main{background:var(--red);border-color:var(--red);color:#fff}
-#play{background:#fff;color:#08323a;border:0;min-width:92px}
-button:disabled{opacity:.55;cursor:default}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:44px;padding:9px 18px;border-radius:12px;border:0;background:var(--field);cursor:pointer;font-weight:600}
+button.main{background:var(--red);color:#fff}
+.quiet{background:none;padding:9px 0;color:var(--soft);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+button:disabled,input:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.steps{margin:14px 0 0;padding-left:22px;color:var(--soft)}.steps li{margin:4px 0}
-#legs details{border-top:1px solid var(--line)}#legs details[open]{padding-bottom:12px}.ed{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}.ed .w{grid-column:1/-1}.ed label{font-size:13px;color:var(--soft)}
-#legs input:not([type=checkbox]){width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:0 10px;font:inherit;color:var(--ink)}#legs .row{margin-top:8px}
-.coffee{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--field);border:1px solid var(--line)}.plain{background:none;border:0;padding:9px 0;margin-top:4px;color:var(--soft);text-decoration:underline;font-weight:400}
-.check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--red)}
-.opts label{font-size:14px;color:var(--soft)}
-input[type=color]{display:block;width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:4px;cursor:pointer}
-select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:0 8px;color:var(--ink)}
-#pics{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-#pics canvas{width:100%;height:auto;max-height:none;border-radius:8px;cursor:default}#pics select{margin-top:4px}
-#legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}#legend li{display:flex;align-items:center;gap:6px}#legend i{width:22px;height:6px;border-radius:3px}
-#trips{list-style:none;margin:0;padding:0}
-#trips li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
-#trips label{flex:1;display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
-#trips input{width:20px;height:20px;accent-color:var(--red);flex:none}
-#trips span{flex:1}#trips button{min-height:36px;padding:4px 12px;font-size:14px}
-textarea{width:100%;height:240px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px;font:14px/1.45 ui-monospace,monospace;white-space:pre;overflow:auto}
-summary{cursor:pointer;min-height:44px;font-weight:600;padding:9px 0}
-#msg{min-height:1.5em}#msg.bad{color:light-dark(#b3122f,#ff9db0)}
-code{overflow-wrap:anywhere}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+#tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-bottom:1px solid var(--line)}
+#tabs button{display:flex;gap:8px;align-items:center;justify-content:center;min-height:56px;padding:6px 2px;border-radius:0;background:none;color:var(--soft);box-shadow:inset 0 -4px 0 transparent}
+#tabs b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--field);font-size:13px;line-height:1}
+#tabs button[aria-selected=true]{color:var(--ink);font-weight:800;box-shadow:inset 0 -4px 0 var(--red)}
+#tabs [aria-selected=true] b{background:var(--red);color:#fff}
+#tabs button:focus-visible{outline-offset:-4px}
+#panels{flex:1;display:flex;flex-direction:column}
+[role=tabpanel]{flex:1;display:flex;flex-direction:column;gap:28px;padding-top:24px}
+.block{display:flex;flex-direction:column;gap:10px}
+.foot{position:sticky;bottom:0;margin-top:auto;padding:12px 0 16px;background:var(--bg)}
+.next{width:100%;min-height:52px;background:var(--ink);color:var(--bg)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:30px 18px;border:2px dashed var(--line);border-radius:18px;text-align:center}
+.drop strong{font-size:22px;font-weight:800}.drop span{color:var(--soft);font-weight:400;font-size:15px}
+body.drop #addpics{border-color:var(--red)}
 body.drop #stage{outline:6px dashed #fff;outline-offset:-14px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#box{position:static}canvas{max-height:68vh}}
+#route{min-height:52px}
+#pics{list-style:none;margin:0;padding:3px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;max-height:340px;overflow:auto}
+#pics:empty{display:none}
+#pics canvas{box-shadow:none;width:100%;height:auto;max-height:none;border-radius:10px;cursor:default}#pics select{margin-top:4px}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.check input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--red)}
+select,input:not([type=checkbox],[type=range],[type=color],[type=file]){width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:0 10px}
+#msg,#pmsg,#rmsg{font-size:15px}#msg:empty,#pmsg:empty,#rmsg:empty{display:none}#msg.bad{color:light-dark(#b3122f,#ff9db0)}
+#trips{list-style:none;margin:0;padding:0}
+#trips>li{border-top:1px solid var(--line)}#trips>li:last-child{border-bottom:1px solid var(--line)}
+.trip{display:flex;align-items:center;gap:8px}
+.trip label{flex:1;display:flex;gap:12px;align-items:center;min-height:60px;padding:6px 0;cursor:pointer}
+.trip label span{display:flex;flex-direction:column;line-height:1.3;font-weight:600;overflow-wrap:anywhere}.trip small{font-weight:400}
+.trip input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--red)}
+.more{display:flex;gap:8px;align-items:center;flex:none;background:none;padding:9px 4px 9px 12px;font-size:14px;color:var(--soft)}
+.more::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.more[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.editor{display:flex;flex-direction:column;padding:4px 0 16px}
+.ed{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}.ed .w{grid-column:1/-1}.ed label{font-size:13px;color:var(--soft)}.ed input,.ed select{color:var(--ink);font-size:16px;display:block}.ed label.check{font-size:15px}.ed button{align-self:end}
+.editor>label{font-size:13px;color:var(--soft)}.editor>label input{display:block;font-size:16px;color:var(--ink)}.editor>.row{margin-top:12px}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--soft)}
+details p{margin-bottom:10px}code{overflow-wrap:anywhere}
+textarea{width:100%;height:220px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px;font:16px/1.45 ui-monospace,monospace;white-space:pre;overflow:auto}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button,.choices button{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px;line-height:1.2;border:2px solid transparent}
+.seg [aria-pressed=true],.choices [aria-pressed=true],#songs [aria-pressed=true]{border-color:var(--red);background:var(--bg);font-weight:800}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.choices button{flex-direction:column;justify-content:flex-end;min-height:112px;font-size:15px}
+.choices i{display:block;border:2px solid currentColor;border-radius:5px;margin:auto}
+.r916{width:32px;height:56px}.r11{width:46px;height:46px}.r169{width:60px;height:34px}
+.dot{width:20px;height:20px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.6)}
+.swatches{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.swatches button{width:44px;height:44px;padding:0;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 3px var(--red)}
+.swatches label{display:flex;align-items:center;gap:8px;margin-left:6px;font-size:14px;color:var(--soft);cursor:pointer}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:4px;cursor:pointer}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;cursor:pointer;font-weight:600}
+.switch input{appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:15px;background:var(--soft);position:relative;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--bg);transition:transform .15s}
+.switch input:checked{background:var(--red)}.switch input:checked::after{transform:translateX(22px);background:#fff}
+#legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft)}#legend li{display:flex;align-items:center;gap:6px}#legend i{width:18px;height:5px;border-radius:3px}
+#songs{display:flex;flex-direction:column;gap:6px}
+#songs button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;text-align:left;border:2px solid transparent;line-height:1.3}
+#songs button::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--soft)}
+#songs [aria-pressed=true]::before{border:6px solid var(--red)}
+#songs button span{overflow-wrap:anywhere}#songs small{display:block;font-weight:400}
+.times{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}.times b{color:var(--ink);font-variant-numeric:tabular-nums}
+#dual{position:relative;height:44px;--a:0;--b:1}
+#dual::before,#dual::after{content:"";position:absolute;top:19px;height:6px;border-radius:3px}
+#dual::before{left:10px;right:10px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+#dual::after{left:calc(22px + var(--a)*(100% - 44px));right:calc(22px + (1 - var(--b))*(100% - 44px));background:var(--red)}
+#dual input{position:absolute;inset:0;width:100%;height:44px;margin:0;appearance:none;background:none;pointer-events:none;z-index:1}
+#dual input::-webkit-slider-thumb{appearance:none;width:44px;height:44px;border-radius:50%;border:10px solid transparent;background:var(--ink) padding-box;pointer-events:auto;cursor:grab}
+#dual input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:10px solid transparent;background:var(--ink) padding-box;pointer-events:auto;cursor:grab}
+#dual input:focus-visible{outline:none}#dual input:focus-visible::-webkit-slider-thumb{background-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}#dual input:focus-visible::-moz-range-thumb{background-color:var(--red)}
+#sum{margin:0}#sum div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}#sum dt{color:var(--soft)}#sum dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+#rec{width:100%;min-height:64px;border-radius:16px;font-size:20px;font-weight:800}
+#prog{width:100%;height:10px;accent-color:var(--red)}
+#savebox{display:flex;flex-direction:column;align-items:flex-start;gap:10px}#savebox .main{width:100%;min-height:52px}
+.credits{padding-bottom:16px}.credits summary{font-weight:400;font-size:14px}
+@media(max-width:860px){
+html{scroll-padding:calc(32vh + 90px) 0 90px}
+main{display:block;height:auto}
+#stage{position:sticky;top:0;z-index:2;padding:8px 12px 4px}
+#box{gap:4px}
+canvas{max-height:32vh;max-height:32svh;border-radius:10px}
+aside{overflow:visible;padding:0 16px calc(80px + env(safe-area-inset-bottom))}
+header{padding-top:14px}h1{font-size:28px}
+[role=tabpanel]{padding-top:16px}
+#tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex-direction:column;gap:2px;min-height:62px;font-size:13px;box-shadow:inset 0 4px 0 transparent}
+#tabs button[aria-selected=true]{box-shadow:inset 0 4px 0 var(--red)}
+.foot{position:static}
+.drop{padding:20px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <main>
 <section id="stage" aria-label="Animation"><div id="box">
@@ -56,51 +128,107 @@ body.drop #stage{outline:6px dashed #fff;outline-offset:-14px}
 <div id="bar"><button id="play" data-en="Play">Abspielen</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="time">0:00</span></div>
 </div></section>
 <aside>
-<div><div class="row" style="justify-content:space-between;align-items:center"><h1>Fernweh</h1><button id="lang" lang="en">English</button></div>
-<p class="note" style="margin-top:6px" data-en="Your trips as a video, built from your photos.">Deine Reisen als Video, gebaut aus deinen Fotos.</p>
-<ol class="steps"><li data-en="Drop your holiday photos on the page or tap “Choose photos”. The page reads date and place from the photos itself.">Zieh deine Urlaubsfotos auf die Seite oder tippe auf „Fotos wählen“. Datum und Ort liest die Seite selbst aus den Fotos.</li><li data-en="Tap “Build route from photos”.">Tippe auf „Route aus Fotos bauen“.</li><li data-en="Under “Edit trips”, choose how you travelled each leg.">Wähle unter „Reisen bearbeiten“, wie du jeweils gereist bist.</li><li data-en="Tap “Record video”.">Tippe auf „Video aufnehmen“.</li></ol></div>
-<section><h2 data-en="Photos">Fotos</h2>
-<div class="row"><button id="addpics" data-en="Choose photos">Fotos wählen</button><button id="clearpics" hidden data-en="Remove photos">Fotos entfernen</button><button id="route" class="main" hidden data-en="Build route from photos">Route aus Fotos bauen</button></div>
-<input id="picfile" type="file" accept="image/*" multiple hidden>
-<p class="note" style="margin-top:8px" data-en="At every stop, the photos you took there flash up. The page reads place and date from the photos; move wrongly placed ones below. Your photos stay on your device and only while the page is open.">An jedem Halt blitzen die Fotos auf, die du dort gemacht hast. Ort und Datum liest die Seite aus den Fotos; falsch zugeordnete stellst du unten um. Die Fotos bleiben auf deinem Gerät und nur, solange die Seite offen ist.</p>
-<label class="check" data-en="Show free photos from Wikimedia Commons where your own are missing"><input id="stock" type="checkbox" checked>Freie Fotos von Wikimedia Commons zeigen, wo eigene fehlen</label>
-<p id="pmsg" role="status"></p><ul id="pics"></ul></section>
-<section><h2 data-en="Or import trips">Oder Reisen importieren</h2>
-<div class="row"><button id="pick" data-en="Choose file">Datei wählen</button><button id="reset" data-en="Load example">Beispiel laden</button></div>
-<input id="file" type="file" accept=".csv,.txt,.tsv,.json,.geojson,.gpx,.kml" hidden>
-<p class="note" style="margin-top:8px" data-en="CSV, GPX, KML or JSON. You can also drop files and photos on the page.">CSV, GPX, KML oder JSON. Du kannst Dateien und Fotos auch auf die Seite ziehen.</p>
-<p id="msg" role="status"></p></section>
+<header><h1>Fernweh</h1><button id="lang" class="quiet" lang="en">English</button>
+<p data-en="Your holiday photos become a travel video.">Aus deinen Urlaubsfotos wird ein Reisevideo.</p></header>
+<div id="tabs" role="tablist" aria-label="Schritte" data-en-aria="Steps">
+<button role="tab" id="tab1" aria-controls="p1" aria-selected="true"><b>1</b><span data-en="Trips">Reisen</span></button>
+<button role="tab" id="tab2" aria-controls="p2" aria-selected="false" tabindex="-1"><b>2</b><span data-en="Style">Stil</span></button>
+<button role="tab" id="tab3" aria-controls="p3" aria-selected="false" tabindex="-1"><b>3</b><span data-en="Music">Musik</span></button>
+<button role="tab" id="tab4" aria-controls="p4" aria-selected="false" tabindex="-1"><b>4</b><span data-en="Video">Video</span></button></div>
+<div id="panels">
 
-<section><h2>Video</h2>
-<div class="opts">
-<label>Format<select id="fmt"><option value="9:16">Story 9:16</option><option value="1:1" data-en="Square">Quadrat</option><option value="16:9" data-en="Landscape 16:9">Quer 16:9</option></select></label>
-<label data-en="Style">Stil<select id="look"><option value="day" data-en="Day">Tag</option><option value="night" data-en="Night">Nacht</option></select></label>
-<label data-en="Photo pop-ups">Foto-Popups<input id="frame" type="color" value="#ffffff"></label>
-<label data-en="Countries">Länder<select id="lands"><option value="flag" data-en="Flags">Flaggen</option><option value="plain" data-en="Yellow">Gelb</option></select></label>
-<label data-en="Speed">Tempo<select id="speed"><option value="0.7" data-en="Calm">Ruhig</option><option value="1" selected>Normal</option><option value="1.6" data-en="Fast">Schnell</option><option value="2.7" data-en="Very fast">Sehr schnell</option></select></label>
+<div role="tabpanel" id="p1" aria-labelledby="tab1">
+<div class="block">
+<button id="addpics" class="drop"><strong data-en="Choose photos">Fotos wählen</strong><span data-en="or drop them here. Date and place are read from your photos. Nothing is uploaded.">oder hierher ziehen. Datum und Ort werden aus deinen Fotos gelesen. Nichts wird hochgeladen.</span></button>
+<input id="picfile" type="file" accept="image/*" multiple hidden>
+<p id="pmsg" role="status"></p>
+<button id="route" class="main" hidden data-en="Build route from photos">Route aus Fotos bauen</button>
+<ul id="pics"></ul>
+<div class="row"><button id="clearpics" class="quiet" hidden data-en="Remove photos">Fotos entfernen</button></div>
+<label class="check note" data-en="Show free photos from Wikimedia Commons where your own are missing"><input id="stock" type="checkbox" checked>Freie Fotos von Wikimedia Commons zeigen, wo eigene fehlen</label>
+<div class="row"><button id="pick" class="quiet" data-en="Import a file">Datei importieren</button><button id="reset" class="quiet" data-en="Load example">Beispiel laden</button></div>
+<input id="file" type="file" accept=".csv,.txt,.tsv,.json,.geojson,.gpx,.kml" hidden>
+<p class="note" data-en="Files can be CSV, GPX, KML or JSON.">Als Datei gehen CSV, GPX, KML und JSON.</p>
 </div>
-<label class="check" style="margin-top:8px" data-en="Show trip names as headings"><input id="names" type="checkbox" checked>Reisenamen als Überschrift zeigen</label>
-<div class="row" style="margin-top:12px"><select id="songpick" aria-label="Song" style="width:auto"><option value="0">Auld Lang Syne</option><option value="1">Fluffing a Duck</option></select><button id="addsong" data-en="Choose song">Song wählen</button><button id="nosong" hidden data-en="Remove song">Song entfernen</button></div>
-<div id="sstart" hidden style="margin-top:10px;font-size:14px;color:var(--soft)">
-<label style="display:block"><span data-en="Song starts at">Song startet bei</span> <b id="sval">0:00</b><input id="soff" type="range" min="0" max="0" step="1" value="0" style="width:100%;height:44px"></label>
-<label style="display:block"><span data-en="Song ends at (cut)">Song endet bei (Schnitt)</span> <b id="eval">0:00</b><input id="send" type="range" min="1" max="1" step="1" value="1" style="width:100%;height:44px"></label>
-<label class="check"><input id="sloop" type="checkbox" checked><span style="font-size:20px;line-height:1">∞</span> <span data-en="Loop the section until the video ends">Ausschnitt bis zum Videoende wiederholen</span></label></div><input id="songfile" type="file" accept="audio/*" hidden><p id="smsg" class="note" style="margin-top:6px" data-en="A song plays along and goes into the video. If it is shorter than the video it starts again; at the end it fades out.">Ein Song läuft beim Abspielen mit und kommt mit ins Video. Ist er kürzer als das Video, beginnt er von vorn; am Ende wird er ausgeblendet.</p>
-<ul id="legend" aria-label="Farben der Verkehrsmittel" data-en-aria="Colours of the transport modes"></ul>
-<div class="row" style="margin-top:12px"><button id="rec" class="main" data-en="Record video">Video aufnehmen</button></div>
-<p id="rmsg" class="note" role="status" style="margin-top:8px"></p>
-<div id="savebox" class="coffee" hidden><p data-en="Your video is ready. Fernweh is free and ad-free. If you like, buy me a coffee while saving, even 1 euro helps.">Dein Video ist fertig. Fernweh ist kostenlos und werbefrei. Wenn du magst, gib mir beim Speichern einen Kaffee aus, schon 1 Euro hilft.</p>
-<div class="row" style="margin-top:10px"><button id="save" class="main" data-en="Save and buy me a coffee">Speichern und Kaffee ausgeben</button></div>
-<button id="save2" class="plain" data-en="Save without coffee">Ohne Kaffee speichern</button></div></section>
-<section><h2 data-en="Trips in the video">Reisen im Video</h2>
-<div class="row" style="margin-bottom:8px"><button id="all" data-en="All">Alle</button><button id="none" data-en="None">Keine</button></div>
-<ul id="trips"></ul></section>
-<section><h2 data-en="Edit trips">Reisen bearbeiten</h2><p class="note" data-en="Tap a trip to change places, dates and transport. If the page does not know a place, enter latitude and longitude, for example from Google Maps (right-click the place).">Tippe eine Reise an, um Orte, Daten und Verkehrsmittel zu ändern. Kennt die Seite einen Ort nicht, trag Breite und Länge ein, etwa aus Google Maps (Rechtsklick auf den Ort).</p><div id="legs"></div><button id="newtrip" style="margin-top:10px" data-en="New trip">Neue Reise</button></section>
-<details id="edit"><summary data-en="Edit trip data as CSV">Reisedaten als CSV bearbeiten</summary>
-<p class="note" style="margin-bottom:8px" data-en-html="One line per stop. &lt;code&gt;mittel&lt;/code&gt; is how you arrived there: flug (plane), zug (train), bus, auto (car), schiff (ship), kanu (canoe), rad (bike) or fuss (on foot). &lt;code&gt;umstieg&lt;/code&gt; in the last column marks a transfer. For big cities lat and lon may stay empty.">Eine Zeile je Halt. <code>mittel</code> sagt, womit du dort angekommen bist: flug, zug, bus, auto, schiff, kanu, rad (Fahrrad) oder fuss (zu Fuß). <code>umstieg</code> in der letzten Spalte überspringt den Stopp. Bei großen Städten dürfen lat und lon leer bleiben.</p>
+<div class="block">
+<h2 data-en="Your trips">Deine Reisen</h2>
+<p class="note" data-en="Ticked trips are in the video. Use “Edit” to change places, dates and transport.">Angehakte Reisen kommen ins Video. Über „Ändern“ passt du Orte, Daten und Verkehrsmittel an.</p>
+<div class="row"><button id="all" class="quiet" data-en="Select all">Alle wählen</button><button id="none" class="quiet" data-en="Select none">Keine wählen</button></div>
+<p id="msg" role="status"></p>
+<div id="legs"><ul id="trips"></ul></div>
+<div class="row"><button id="newtrip" data-en="New trip">Neue Reise</button></div>
+<details id="edit"><summary data-en="Advanced: trip data as CSV">Für Fortgeschrittene: Daten als CSV</summary>
+<p class="note" data-en-html="One line per stop. &lt;code&gt;mittel&lt;/code&gt; is how you arrived there: flug (plane), zug (train), bus, auto (car), schiff (ship), kanu (canoe), rad (bike) or fuss (on foot). &lt;code&gt;umstieg&lt;/code&gt; in the last column marks a transfer. For big cities lat and lon may stay empty.">Eine Zeile je Halt. <code>mittel</code> sagt, womit du dort angekommen bist: flug, zug, bus, auto, schiff, kanu, rad (Fahrrad) oder fuss (zu Fuß). <code>umstieg</code> in der letzten Spalte überspringt den Stopp. Bei großen Städten dürfen lat und lon leer bleiben.</p>
 <textarea id="csv" spellcheck="false" aria-label="Reisedaten als CSV" data-en-aria="Trip data as CSV"></textarea>
-<div class="row" style="margin-top:10px"><button id="apply" class="main" data-en="Apply">Übernehmen</button><button id="copy" data-en="Copy CSV">CSV kopieren</button><button id="dl" hidden data-en="Save CSV">CSV speichern</button></div>
+<div class="row"><button id="apply" data-en="Apply">Übernehmen</button><button id="copy" class="quiet" data-en="Copy CSV">CSV kopieren</button><button id="dl" class="quiet" hidden data-en="Save CSV">CSV speichern</button></div>
 </details>
-<small data-en="Map data: Natural Earth. Fallback photos: Wikimedia Commons, author and licence are on each photo. Flags: flag-icons by Panayiotis Lipiridis, MIT licence. Music: “Auld Lang Syne”, United States Air Force Band of Mid-America, public domain; “Fluffing a Duck” by Kevin MacLeod (incompetech.com), CC BY 4.0. Kilometres are straight-line distances between stops.">Kartendaten: Natural Earth. Ersatzfotos: Wikimedia Commons, Urheber und Lizenz stehen am Foto. Flaggen: flag-icons von Panayiotis Lipiridis, MIT-Lizenz. Musik: „Auld Lang Syne“, United States Air Force Band of Mid-America, gemeinfrei; „Fluffing a Duck“ von Kevin MacLeod (incompetech.com), CC BY 4.0. Kilometer sind Luftlinie zwischen den Halten.</small>
+</div>
+<div class="foot"><button class="next" data-go="1" data-en="Next: Style">Weiter: Stil</button></div>
+</div>
+
+<div role="tabpanel" id="p2" aria-labelledby="tab2" hidden>
+<div><h3 data-en="Format">Format</h3>
+<div class="choices" role="group" aria-label="Format" data-for="fmt">
+<button data-v="9:16"><i class="r916"></i><span>Story 9:16</span></button>
+<button data-v="1:1"><i class="r11"></i><span data-en="Square 1:1">Quadrat 1:1</span></button>
+<button data-v="16:9"><i class="r169"></i><span data-en="Wide 16:9">Quer 16:9</span></button></div>
+<select id="fmt" class="vh" tabindex="-1" aria-hidden="true"><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="16:9">16:9</option></select></div>
+<div><h3 data-en="Map">Karte</h3>
+<div class="seg" role="group" aria-label="Tag oder Nacht" data-en-aria="Day or night" data-for="look"><button data-v="day" data-en="Day"><i class="dot" style="background:#1fa9b3"></i>Tag</button><button data-v="night" data-en="Night"><i class="dot" style="background:#06282e"></i>Nacht</button></div>
+<select id="look" class="vh" tabindex="-1" aria-hidden="true"><option value="day">day</option><option value="night">night</option></select></div>
+<div><h3 data-en="Visited countries">Besuchte Länder</h3>
+<div class="seg" role="group" aria-label="Besuchte Länder" data-en-aria="Visited countries" data-for="lands"><button data-v="flag" data-en="Flags"><i class="dot" style="background:linear-gradient(#222 33%,#d00 33% 66%,#fc0 66%)"></i>Flaggen</button><button data-v="plain" data-en="Yellow"><i class="dot" style="background:#ffd23f"></i>Gelb</button></div>
+<select id="lands" class="vh" tabindex="-1" aria-hidden="true"><option value="flag">flag</option><option value="plain">plain</option></select></div>
+<div><h3 data-en="Speed">Tempo</h3>
+<div class="seg" role="group" aria-label="Tempo" data-en-aria="Speed" data-for="speed"><button data-v="0.7" data-en="Calm">Ruhig</button><button data-v="1">Normal</button><button data-v="1.6" data-en="Fast">Schnell</button><button data-v="2.7" data-en="Very fast">Sehr schnell</button></div>
+<select id="speed" class="vh" tabindex="-1" aria-hidden="true"><option value="0.7">0.7</option><option value="1" selected>1</option><option value="1.6">1.6</option><option value="2.7">2.7</option></select></div>
+<div><h3 data-en="Photo frame colour">Farbe der Fotorahmen</h3>
+<div class="swatches" role="group" aria-label="Farbe der Fotorahmen" data-en-aria="Photo frame colour" data-for="frame">
+<button data-v="#ffffff" style="background:#ffffff" aria-label="Weiß" data-en-aria="White"></button>
+<button data-v="#fff0c9" style="background:#fff0c9" aria-label="Creme" data-en-aria="Cream"></button>
+<button data-v="#ffd6de" style="background:#ffd6de" aria-label="Rosa" data-en-aria="Pink"></button>
+<button data-v="#0b5d68" style="background:#0b5d68" aria-label="Petrol" data-en-aria="Teal"></button>
+<button data-v="#141414" style="background:#141414" aria-label="Schwarz" data-en-aria="Black"></button>
+<label><input id="frame" type="color" value="#ffffff"><span data-en="Custom">Eigene</span></label></div></div>
+<div class="block">
+<label class="switch"><span data-en="Show trip names as headings">Reisenamen als Überschrift</span><input id="names" type="checkbox" role="switch" checked></label>
+<ul id="legend" aria-label="Farben der Verkehrsmittel" data-en-aria="Colours of the transport modes"></ul></div>
+<div class="foot"><button class="next" data-go="2" data-en="Next: Music">Weiter: Musik</button></div>
+</div>
+
+<div role="tabpanel" id="p3" aria-labelledby="tab3" hidden>
+<div class="block">
+<h2 data-en="Music">Musik</h2>
+<div id="songs" role="group" aria-label="Song">
+<button data-song="0"><span>Auld Lang Syne<small data-en="Festive, brass band">Feierlich, Blasorchester</small></span></button>
+<button data-song="1"><span>Fluffing a Duck<small data-en="Cheerful and light">Fröhlich und leicht</small></span></button>
+<button id="nosong" data-song="none"><span data-en="No music">Ohne Musik</span></button>
+<button id="addsong" data-song="own"><span><span data-en="Own file">Eigene Datei</span><small id="ownname"></small></span></button></div>
+<select id="songpick" class="vh" tabindex="-1" aria-hidden="true"><option value="0">Auld Lang Syne</option><option value="1">Fluffing a Duck</option></select>
+<input id="songfile" type="file" accept="audio/*" hidden></div>
+<div id="sstart" class="block" hidden>
+<h3 data-en="Which part of the song?">Welcher Teil vom Song?</h3>
+<div class="times"><span><span data-en="Start">Start</span> <b id="sval">0:00</b></span><span><span data-en="End">Ende</span> <b id="eval">0:00</b></span></div>
+<div id="dual"><input id="soff" type="range" min="0" max="0" step="1" value="0" aria-label="Song startet bei" data-en-aria="Song starts at"><input id="send" type="range" min="0" max="1" step="1" value="1" aria-label="Song endet bei" data-en-aria="Song ends at"></div>
+<label class="switch"><span data-en="∞ Loop this part until the video ends">∞ Ausschnitt bis zum Videoende wiederholen</span><input id="sloop" type="checkbox" role="switch" checked></label></div>
+<p id="smsg" class="note" role="status"></p>
+<div class="foot"><button class="next" data-go="3" data-en="Next: Video">Weiter: Video</button></div>
+</div>
+
+<div role="tabpanel" id="p4" aria-labelledby="tab4" hidden>
+<div class="block"><h2 data-en="Your video">Dein Video</h2>
+<dl id="sum"><div><dt>Format</dt><dd id="s-fmt"></dd></div><div><dt data-en="Length">Länge</dt><dd id="s-len"></dd></div><div><dt data-en="Trips">Reisen</dt><dd id="s-trips"></dd></div><div><dt data-en="Music">Musik</dt><dd id="s-song"></dd></div></dl></div>
+<div class="block">
+<button id="rec" class="main" data-en="Record video">Video aufnehmen</button>
+<progress id="prog" max="1" value="0" hidden aria-label="Fortschritt der Aufnahme" data-en-aria="Recording progress"></progress>
+<p id="rmsg" role="status"></p>
+<p class="note" data-en="Recording takes as long as the video.">Die Aufnahme dauert so lange wie das Video.</p></div>
+<div id="savebox" hidden><p data-en="Your video is ready. Fernweh is free and ad-free. If you like, buy me a coffee while saving, even 1 euro helps.">Dein Video ist fertig. Fernweh ist kostenlos und werbefrei. Wenn du magst, gib mir beim Speichern einen Kaffee aus, schon 1 Euro hilft.</p>
+<button id="save" class="main" data-en="Save and buy me a coffee">Speichern und Kaffee ausgeben</button>
+<button id="save2" class="quiet" data-en="Save without coffee">Ohne Kaffee speichern</button></div>
+</div>
+</div>
+<details class="credits"><summary data-en="Sources and licences">Quellen und Lizenzen</summary><small data-en="Map data: Natural Earth. Fallback photos: Wikimedia Commons, author and licence are on each photo. Flags: flag-icons by Panayiotis Lipiridis, MIT licence. Music: “Auld Lang Syne”, United States Air Force Band of Mid-America, public domain; “Fluffing a Duck” by Kevin MacLeod (incompetech.com), CC BY 4.0. Kilometres are straight-line distances between stops.">Kartendaten: Natural Earth. Ersatzfotos: Wikimedia Commons, Urheber und Lizenz stehen am Foto. Flaggen: flag-icons von Panayiotis Lipiridis, MIT-Lizenz. Musik: „Auld Lang Syne“, United States Air Force Band of Mid-America, gemeinfrei; „Fluffing a Duck“ von Kevin MacLeod (incompetech.com), CC BY 4.0. Kilometer sind Luftlinie zwischen den Halten.</small></details>
 </aside></main>
 <script>{
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
@@ -342,19 +470,21 @@ function fromPhotos(){const P=pics.filter(p=>p.lat!=null).sort((a,b)=>a.t<b.t?-1
  const rows=[];let k=1,cur=[];const flush=()=>{if(!cur.length)return;const cnt={};cur.forEach(s=>{const l=landOf(s);if(l)cnt[l]=(cnt[l]||0)+s.n});const land=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
   const nm0=land?landName(land):TR('Reise','Trip'),name=nm0+(rows.some(r=>r.reise.startsWith(nm0))?' '+(++k):'');cur.forEach(s=>rows.push({reise:name,datum:s.d,ort:nearCity(s.lat,s.lon)||landName(landOf(s))||'',lat:s.lat,lon:s.lon}));cur=[]};
  st.forEach((s,i)=>{const p=st[i-1];if(p&&dn(s.d)-dn(p.e)>3)flush();cur.push(s)});flush();
- const n=rows.length;csvText=toCSV(build(rows).out);load(csvText);trips.forEach(p=>openEd.add(p.name));legs();$('msg').textContent=TR(`Route aus ${P.length} Fotos gebaut: ${n} Halte. Wähle jetzt die Verkehrsmittel.`,`Route built from ${P.length} photos: ${n} stops. Now choose the transport.`);$('legs').scrollIntoView({behavior:'smooth',block:'start'})}
+ const n=rows.length;csvText=toCSV(build(rows).out);load(csvText);trips.forEach(p=>openEd.add(p.name));legs();$('msg').textContent=TR(`Route aus ${P.length} Fotos gebaut: ${n} Halte. Wähle jetzt die Verkehrsmittel.`,`Route built from ${P.length} photos: ${n} stops. Now choose the transport.`);$('legs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 const openEd=new Set();
 const rcsv=R=>'reise,datum,ort,lat,lon,mittel,art\n'+R.flat().map(r=>[esc(String(r.reise)),r.datum||'',esc(String(r.ort||'')),(+r.lat).toFixed(3),(+r.lon).toFixed(3),r.mittel||'',r.art||''].join(',')).join('\n')+'\n';
 function edit(R,msg){const offN=new Set(trips.filter((_,i)=>off.has(i)).map(p=>p.name));if(load(rcsv(R.filter(t=>t.length)),'reisen.csv',true)){off=new Set(trips.map((p,i)=>offN.has(p.name)?i:-1).filter(i=>i>=0));list();plan();setT(0);store();if(msg)$('msg').textContent=msg}}
 function legs(){const R=trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum,ort:s.ort,lat:s.lat,lon:s.lon,mittel:s.m||'',art:s.via?'umstieg':''})));
  const el=(t,a={},...k)=>{const e=document.createElement(t);Object.assign(e,a);e.append(...k);return e},fld=(lab,inp,w)=>el('label',{className:w?'w':''},lab,inp);
- $('legs').replaceChildren(...trips.map((p,pi)=>{const d=el('details',{open:openEd.has(p.name)});d.ontoggle=()=>d.open?openEd.add(p.name):openEd.delete(p.name);
-  d.append(el('summary',{},`${p.name} · ${p.stops.length} ${TR('Halte','stops')} · ${nf(p.km)} km`));
+ $('trips').replaceChildren(...trips.map((p,pi)=>{const d=el('div',{className:'editor',id:'ed'+pi,hidden:!openEd.has(p.name)});
+  const c=el('input',{type:'checkbox',id:'trip'+pi,checked:!off.has(pi)});c.onchange=()=>{c.checked?off.delete(pi):off.add(pi);plan();setT(0);store()};
+  const x=el('button',{type:'button',className:'more',textContent:TR('Ändern','Edit')});x.setAttribute('aria-label',TR('Ändern: ','Edit: ')+p.name);x.setAttribute('aria-controls',d.id);x.setAttribute('aria-expanded',!d.hidden);
+  x.onclick=()=>{d.hidden=!d.hidden;x.setAttribute('aria-expanded',!d.hidden);d.hidden?openEd.delete(p.name):openEd.add(p.name)};
   const nm=el('input',{value:p.name});nm.setAttribute('aria-label',TR('Name der Reise','Trip name'));nm.onchange=()=>{const v=nm.value.trim()||p.name;openEd.delete(p.name);openEd.add(v);R[pi].forEach(r=>r.reise=v);edit(R)};d.append(fld(TR('Name der Reise','Trip name'),nm,1));
   R[pi].forEach((r,i)=>{const box=el('div',{className:'ed'}),o=el('input',{value:r.ort||''}),dt=el('input',{type:'date',value:r.datum||''}),la=el('input',{type:'number',step:'0.001',value:(+r.lat).toFixed(3)}),lo=el('input',{type:'number',step:'0.001',value:(+r.lon).toFixed(3)}),del=el('button',{textContent:TR('Halt löschen','Delete stop'),type:'button'});
    o.onchange=()=>{r.ort=o.value.trim();const c=CITY[r.ort.toLowerCase()];if(c)[r.lat,r.lon]=c;edit(R,c?'':TR(`„${r.ort}“ kennt die Seite nicht. Trag Breite und Länge ein.`,`The page does not know “${r.ort}”. Enter latitude and longitude.`))};
    dt.onchange=()=>{r.datum=dt.value;edit(R)};la.onchange=()=>{if(Math.abs(+la.value)<=85){r.lat=+la.value;edit(R)}};lo.onchange=()=>{if(Math.abs(+lo.value)<=180){r.lon=+lo.value;edit(R)}};
-   del.disabled=R[pi].length<3;del.onclick=()=>{R[pi].splice(i,1);edit(R)};
+   del.disabled=R[pi].length<3;del.onclick=()=>{if(R[pi].length<3)return;R[pi].splice(i,1);edit(R)};
    box.append(fld(i?`${TR('Halt','Stop')} ${i}`:'Start',o,1),fld(TR('Datum','Date'),dt));
    if(i){const m=el('select');for(const k in MC)m.append(new Option(MN[k],k));m.value=p.stops[i].m||'auto';m.onchange=()=>{r.mittel=m.value;edit(R)};box.append(fld(TR('Verkehrsmittel','Transport'),m))}else box.append(el('span'));
    box.append(fld(TR('Breite','Latitude'),la),fld(TR('Länge','Longitude'),lo));const via=el('input',{type:'checkbox',checked:r.art==='umstieg'});via.onchange=()=>{r.art=via.checked?'umstieg':'';edit(R)};
@@ -362,28 +492,53 @@ function legs(){const R=trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum
   const add=el('button',{textContent:TR('Halt hinzufügen','Add stop'),type:'button'}),rm=el('button',{textContent:TR('Reise löschen','Delete trip'),type:'button'});
   add.onclick=()=>{const l=R[pi][R[pi].length-1];R[pi].push({...l,ort:'',art:'',mittel:'auto'});openEd.add(p.name);edit(R,TR('Neuer Halt am Ende. Gib den Ort ein.','New stop at the end. Enter the place.'))};
   rm.onclick=()=>{if(trips.length<2){$('msg').textContent=TR('Die letzte Reise bleibt. Ändere sie stattdessen.','The last trip stays. Change it instead.');return}R[pi]=[];edit(R,TR(`„${p.name}“ gelöscht.`,`“${p.name}” deleted.`))};
-  d.append(el('div',{className:'row'},add,rm));return d}))}
+  const only=el('button',{textContent:TR('Nur diese Reise abspielen','Play only this trip'),type:'button',className:'quiet'});
+  only.onclick=()=>{off=new Set(trips.keys());off.delete(pi);list();plan();setT(0);store();run(true)};
+  add.className='quiet';rm.className='quiet';d.append(el('div',{className:'row'},only,add,rm));
+  return el('li',{},el('div',{className:'trip'},el('label',{},c,el('span',{},p.name,el('small',{},`${p.stops.length} ${TR('Halte','stops')} · ${nf(p.km)} km`))),x),d)}))}
 
 /* --- controls --- */
+const TABS=[...document.querySelectorAll('[role=tab]')];let ownName='';
+function tab(i,focus){TABS.forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1;$('p'+(k+1)).hidden=k!==i});
+ if(focus)TABS[i].focus({preventScroll:true});if(i===3)sum();
+ document.querySelector('aside').scrollTop=0;const y=$('panels').getBoundingClientRect().top+scrollY-$('stage').offsetHeight;if(innerWidth<=860)scrollTo(0,y)}
+TABS.forEach((b,i)=>{b.onclick=()=>tab(i);b.onkeydown=e=>{const n={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:3}[e.key];if(n!==undefined){e.preventDefault();tab((n+4)%4,true)}}});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(+b.dataset.go,true));
+const PROXY=document.querySelectorAll('[data-for] [data-v]'),target=b=>$(b.parentNode.dataset.for);
+const mirror=()=>PROXY.forEach(b=>b.setAttribute('aria-pressed',target(b).value===b.dataset.v));
+PROXY.forEach(b=>b.onclick=()=>{const c=target(b);c.value=b.dataset.v;c.dispatchEvent(new Event(c.type==='color'?'input':'change',{bubbles:true}))});
+for(const e of['input','change'])document.querySelector('aside').addEventListener(e,mirror);mirror();
+document.querySelectorAll('#songs [data-song="0"],#songs [data-song="1"]').forEach(b=>b.onclick=()=>{$('songpick').value=b.dataset.song;$('songpick').dispatchEvent(new Event('change'))});
+function range(){const d=+$('send').max||1;$('dual').style.setProperty('--a',$('soff').value/d);$('dual').style.setProperty('--b',$('send').value/d)}
+function songUI(keepMsg){const v=!song?'none':own?'own':String(SONGS.indexOf(DEF));
+ document.querySelectorAll('#songs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.song===v));
+ $('nosong').hidden=false;$('ownname').textContent=v==='own'?ownName:TR('MP3, M4A oder WAV','MP3, M4A or WAV');if(!song)$('sstart').hidden=true;
+ if(keepMsg!==true)$('smsg').textContent=!song?TR('Dein Video bleibt ohne Ton.','Your video will have no sound.'):own?TR('Dein eigener Song. Er bleibt auf deinem Gerät.','Your own song. It stays on your device.'):`Song: ${DEF.name}. ${TR('Nenne ihn so auch in der Videobeschreibung.','Credit it like this in your video description too.')}`;
+ sum()}
+function setSong(f){addSong(f);if(song){const a=song;a.addEventListener('loadedmetadata',()=>{if(a!==song)return;$('soff').max=$('send').max;range();songUI()});a.addEventListener('error',()=>songUI(true))}songUI()}
+function sum(){const n=active().length,f=$('fmt').value;
+ $('s-fmt').textContent=(f==='9:16'?'Story':f==='1:1'?TR('Quadrat','Square'):TR('Quer','Wide'))+' '+f;$('s-len').textContent=n?mmss(T):'0:00';
+ $('s-trips').textContent=n||TR('keine, wähle eine unter „Reisen“','none, pick one under “Trips”');
+ $('s-song').textContent=!song?TR('Ohne Musik','No music'):own?ownName:$('songpick').options[SONGS.indexOf(DEF)].text}
+new MutationObserver(()=>{$('prog').hidden=!rec;$('prog').value=T?t/T:0;if(!$('p4').hidden)sum()}).observe($('time'),{childList:true});
+new MutationObserver(()=>{if(!$('savebox').hidden)$('savebox').scrollIntoView({block:'nearest'})}).observe($('savebox'),{attributeFilter:['hidden']});
 function store(){try{localStorage.setItem('reisekarte',JSON.stringify({csv:csvText,off:[...off],fmt:$('fmt').value,look:$('look').value,speed:$('speed').value,lands:$('lands').value,stock:$('stock').checked,names:$('names').checked,frame:$('frame').value}))}catch(e){}}
-function list(){legs();$('trips').replaceChildren(...trips.map((p,i)=>{const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span'),d=document.createElement('small'),b=document.createElement('button');
- c.type='checkbox';c.id='trip'+i;c.checked=!off.has(i);c.onchange=()=>{c.checked?off.delete(i):off.add(i);legs();plan();setT(0);store()};s.textContent=p.name;d.textContent=`${nf(p.km)} km`;b.textContent=TR('Nur diese','Only this');b.setAttribute('aria-label',TR('Nur ','Only ')+p.name);
- b.onclick=()=>{off=new Set(trips.keys());off.delete(i);list();plan();setT(0);store();run(true)};l.append(c,s,d);li.append(l,b);return li}))}
+function list(){legs()}
 $('play').onclick=()=>run(!playing);cv.onclick=()=>rec||run(!playing);
 $('seek').oninput=e=>{run(false);t=e.target.value/1000*T;$('time').textContent=`${mmss(t)} / ${mmss(T)}`;draw()};
 $('frame').oninput=()=>{draw();store()};$('names').onchange=()=>{const p=T?t/T:0;plan();setT(p*T);store()};$('lands').onchange=()=>{plan();draw();store()};$('stock').onchange=()=>{assign();plan();setT(t);store()};
 $('fmt').onchange=()=>{size(false);store()};$('look').onchange=()=>{draw();store()};$('speed').onchange=()=>{const p=T?t/T:0;plan();setT(p*T);store()};
 $('all').onclick=()=>{off.clear();list();plan();setT(0);store()};$('none').onclick=()=>{run(false);off=new Set(trips.keys());list();plan();setT(0);store()};
-$('pick').onclick=()=>$('file').click();$('newtrip').onclick=()=>{run(false);const R=trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum,ort:s.ort,lat:s.lat,lon:s.lon,mittel:s.m||'',art:s.via?'umstieg':''}))),h=trips[0]?.stops[0]||{ort:'Berlin',lat:52.52,lon:13.405},n=TR('Neue Reise ','New trip ')+(trips.length+1);openEd.add(n);R.push([{reise:n,ort:h.ort,lat:h.lat,lon:h.lon,datum:''},{reise:n,ort:'',lat:h.lat+.5,lon:h.lon+.5,datum:'',mittel:'auto'}]);edit(R,TR('Neue Reise angelegt. Gib die Orte ein.','New trip added. Enter the places.'));$('legs').lastChild.scrollIntoView({block:'center'})};
-function cut(src){sOff=+$('soff').value;sEnd=+$('send').value;if(sEnd<=sOff){if(src==='send'){sOff=Math.max(0,sEnd-1);$('soff').value=sOff}else{sEnd=Math.min(+$('send').max,sOff+1);$('send').value=sEnd}}
- $('sval').textContent=mmss(sOff);$('eval').textContent=mmss(sEnd);if(!song||rec)return;
+$('pick').onclick=()=>$('file').click();$('newtrip').onclick=()=>{run(false);let k=trips.length+1,n;while(trips.some(p=>p.name===(n=TR('Neue Reise ','New trip ')+k)))k++;const R=trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum,ort:s.ort,lat:s.lat,lon:s.lon,mittel:s.m||'',art:s.via?'umstieg':''}))),h=trips[0]?.stops[0]||{ort:'Berlin',lat:52.52,lon:13.405};openEd.add(n);R.push([{reise:n,ort:h.ort,lat:h.lat,lon:h.lon,datum:''},{reise:n,ort:'',lat:h.lat+.5,lon:h.lon+.5,datum:'',mittel:'auto'}]);edit(R,TR('Neue Reise angelegt. Gib die Orte ein.','New trip added. Enter the places.'));$('trips').lastChild.scrollIntoView({block:'start'})};
+function cut(src){const max=+$('send').max;sOff=Math.min(+$('soff').value,max-1);sEnd=Math.max(+$('send').value,1);$('soff').value=sOff;$('send').value=sEnd;if(sEnd<=sOff){if(src==='send'){sOff=Math.max(0,sEnd-1);$('soff').value=sOff}else{sEnd=Math.min(+$('send').max,sOff+1);$('send').value=sEnd}}
+ $('sval').textContent=mmss(sOff);$('eval').textContent=mmss(sEnd);range();if(!song||rec)return;
  if(playing)song.currentTime=sPos(t);else{song.currentTime=src==='send'?Math.max(sOff,sEnd-3):sOff;song.play().catch(()=>{});clearTimeout(window.pv);window.pv=setTimeout(()=>{if(!playing)song.pause()},2500)}}
 $('soff').oninput=()=>cut('soff');$('send').oninput=()=>cut('send');$('sloop').onchange=()=>{if(song&&playing)sync(true)};
-$('songpick').onchange=e=>{const v=e.target.value;addSong(SONGS[+v]);try{localStorage.setItem('reisekarte-songpick',v)}catch(x){}};
-$('lang').onclick=()=>{EN=!EN;try{localStorage.setItem('fernweh-lang',EN?'en':'de')}catch(e){}lang();list();$('legend').replaceChildren(...Object.keys(MC).map(k=>{const li=document.createElement('li'),i=document.createElement('i');i.style.background=MC[k];li.append(i,MN[k]);return li}));if(song&&!own)$('smsg').textContent=`Song: ${DEF.name}.`;assign();draw()};
+$('songpick').onchange=e=>{const v=e.target.value;setSong(SONGS[+v]);try{localStorage.setItem('reisekarte-songpick',v)}catch(x){}};
+$('lang').onclick=()=>{EN=!EN;try{localStorage.setItem('fernweh-lang',EN?'en':'de')}catch(e){}lang();list();$('legend').replaceChildren(...Object.keys(MC).map(k=>{const li=document.createElement('li'),i=document.createElement('i');i.style.background=MC[k];li.append(i,MN[k]);return li}));$('play').textContent=playing?'Pause':TR('Abspielen','Play');$('msg').textContent=$('rmsg').textContent='';songUI();assign();draw()};
 $('route').onclick=()=>{run(false);fromPhotos()};$('addpics').onclick=()=>$('picfile').click();
 $('picfile').onchange=e=>{addPics(e.target.files);e.target.value=''};$('clearpics').onclick=()=>{run(false);pics.forEach(p=>p.img.close());pics=[];assign();plan();setT(0)};
-const take=async fs=>{const f=fs[0];if(!f||rec)return;if(/^audio\//.test(f.type)||/\.(mp3|m4a|wav|aac|ogg)$/i.test(f.name))return addSong(f);if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|avif)$/i.test(f.name))return addPics(fs);run(false);load(await f.text(),f.name)};
+const take=async fs=>{const f=fs[0];if(!f||rec)return;if(/^audio\//.test(f.type)||/\.(mp3|m4a|wav|aac|ogg)$/i.test(f.name)){tab(2);ownName=f.name;return setSong(f)}tab(0);if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|avif)$/i.test(f.name))return addPics(fs);run(false);load(await f.text(),f.name)};
 $('file').onchange=e=>{take([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');take([...e.dataTransfer.files])});
@@ -391,8 +546,8 @@ $('reset').onclick=()=>{run(false);load(home)};$('apply').onclick=()=>{run(false
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('csv').value);$('msg').textContent=TR('CSV kopiert.','CSV copied.')}catch(e){$('csv').select();$('msg').textContent=TR('Markiert. Kopiere mit Strg+C.','Selected. Copy with Ctrl+C.')}};
 $('dl').onclick=()=>give({filename:'reisen.csv',data:new Blob(['\uFEFF'+$('csv').value],{type:'text/csv'})},$('msg'));
 $('legend').replaceChildren(...Object.keys(MC).map(k=>{const li=document.createElement('li'),i=document.createElement('i');i.style.background=MC[k];li.append(i,MN[k]);return li}));
-$('addsong').onclick=()=>$('songfile').click();$('songfile').onchange=e=>{addSong(e.target.files[0]);e.target.value=''};
-$('nosong').onclick=()=>{run(false);dropSong();$('nosong').hidden=true;$('sstart').hidden=true;$('smsg').textContent=TR('Song entfernt. Mit „Song wählen“ nimmst du einen eigenen.','Song removed. Use “Choose song” to pick your own.');try{localStorage.setItem('reisekarte-song','0')}catch(e){}};
+$('addsong').onclick=()=>$('songfile').click();$('songfile').onchange=e=>{const f=e.target.files[0];if(f){ownName=f.name;setSong(f)}e.target.value=''};
+$('nosong').onclick=()=>{run(false);dropSong();songUI();try{localStorage.setItem('reisekarte-song','0')}catch(e){}};
 $('rec').onclick=record;$('save').onclick=()=>{if(!video)return;try{open('https://buymeacoffee.com/dennisjunger','_blank','noopener')}catch(e){}give(video,$('rmsg'))};$('save2').onclick=()=>video&&give(video,$('rmsg'));
 if(self.claude?.use)claude.use('downloads').then(d=>{dl=d;$('dl').hidden=!d}).catch(()=>{});else $('dl').hidden=false;
 
@@ -406,7 +561,7 @@ async function start(hot){
  if(hot?.csv)$('csv').value=hot.csv;
  try{await Promise.all([400,600,800].map(w=>document.fonts.load(`${w} 40px Overpass`,'Łódź')))}catch(e){}
  fetch('fotos/fotos.json').then(r=>r.json()).then(l=>Promise.all(l.map(async f=>{try{const img=await createImageBitmap(await(await fetch(f.file)).blob());stock[f.ort.toLowerCase()]={img,credit:`${TR('Foto','Photo')}: ${f.autor||'Wikimedia Commons'}, ${f.lizenz}`,name:f.file,t:''}}catch(e){}}))).then(()=>{assign();const p=T?t/T:0;plan();setT(p*T)}).catch(()=>{});
- let sg='1';try{sg=localStorage.getItem('reisekarte-song')??'1'}catch(e){}if(sg!=='0'&&!song){let k=0;try{k=+(localStorage.getItem('reisekarte-songpick')||0)}catch(e){}DEF=SONGS[k]||SONGS[0];$('songpick').value=SONGS.indexOf(DEF);addSong(DEF)}
+ let sg='1';try{sg=localStorage.getItem('reisekarte-song')??'1'}catch(e){}if(sg!=='0'&&!song){let k=0;try{k=+(localStorage.getItem('reisekarte-songpick')||0)}catch(e){}DEF=SONGS[k]||SONGS[0];$('songpick').value=SONGS.indexOf(DEF);setSong(DEF)}else songUI();mirror()
  size(false);const g=segs.filter(q=>q.k==='leg').sort((a,b)=>b.b.km-a.b.km)[0];setT(g?lerp(g.t0,g.t1,.45):0)}
 self.claude?.hot?.snapshot?.(()=>({csv:$('csv').value}));
 if(self.claude?.hot?.ready)claude.hot.ready(start);else start({});
