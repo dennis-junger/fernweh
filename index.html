@@ -456,9 +456,9 @@ function map(L,g,C,s,w,h,u){
  cx.lineJoin='bevel';rim(L.shallow,22);
  cx.fillStyle=L.shade;go(all,7*u,r=>{if((r.A-r.a)*s>14)cx.fill(r[lod])});/* lift by day, a faint glow by night */
  cx.lineJoin='round';cx.fillStyle=L.land;cx.strokeStyle=L.edge;go(rest,0,r=>{cx.lineWidth=1/s;cx.fill(r[lod]);cx.stroke(r[lod])});/* one-pixel borders take the fast path */
- cx.strokeStyle=L.glow;go(seen,0,r=>{if((r.A-r.a)*s>30){cx.lineWidth=12*u/s;cx.stroke(r.far)}});
+ cx.strokeStyle=L.glow;go(seen,0,r=>{if((r.A-r.a)*s>30){cx.lineWidth=12*u/s;cx.stroke(r[lod])}});
  go(seen,0,(r,c)=>{const F=fl&&flagOf(c),p=r[lod];cx.fillStyle=F?L.land:L.hit;cx.fill(p);
-  if(F){const big=clamp(((r.A-r.a)*s/w-1.5)/6,0,1);cx.save();cx.clip(p);cx.globalAlpha=lerp(.9,.6,big);cx.drawImage(F,r.a,r.b,r.A-r.a,r.B-r.b);cx.restore()}
+  if(F){const big=clamp(((r.A-r.a)*s/w-1.5)/5,0,1);cx.save();cx.clip(p);cx.globalAlpha=lerp(.9,.18,big);cx.drawImage(F,r.a,r.b,r.A-r.a,r.B-r.b);cx.restore()}
   cx.strokeStyle=F?'#fff':L.hitEdge;cx.lineWidth=2.6*u/s;cx.stroke(p)});
  cx.setTransform(1,0,0,1,0,0)}
 /* two fading condensation trails behind the plane */
