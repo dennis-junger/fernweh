@@ -10,7 +10,7 @@ Eine einzige HTML-Seite, ohne Framework, ohne Build-Schritt, ohne Server. Fotos 
 
 1. Fotos auf die Seite ziehen. Datum und GPS liest die Seite aus den EXIF-Daten.
 2. „Route aus Fotos bauen“: Fotos im Umkreis von 25 km werden ein Halt, mehr als 3 Tage Pause beginnen eine neue Reise.
-3. Bei der Reise auf „Ändern“ tippen und je Strecke das Verkehrsmittel wählen: Flugzeug, Zug, Bus, Auto, Schiff, Kanu, Fahrrad oder zu Fuß. Dort lassen sich auch Orte, Daten und Koordinaten ändern, Halte und Reisen hinzufügen oder löschen.
+3. Bei der Reise auf „Ändern“ tippen und je Strecke das Verkehrsmittel wählen: Flugzeug, Zug, Bus, Auto, Schiff, Kanu, Fahrrad oder zu Fuß. Dort lassen sich auch Orte, Daten und Koordinaten ändern, Halte und Reisen hinzufügen oder löschen. Fotos ohne Datum und Ort gibst du einem Halt, indem du dort auf „Fotos hinzufügen“ tippst oder sie auf den Halt ziehst.
 4. „Video aufnehmen“, danach „Video speichern“.
 
 Alternativ lassen sich Reisen als CSV, GPX, KML oder JSON importieren. Format der CSV:
@@ -93,7 +93,7 @@ Your trips as a video, built from your photos. A vehicle travels your route on a
 
 1. Drop your photos on the page. Date and GPS are read from their EXIF data.
 2. “Build route from photos”: photos within 25 km become one stop, a gap of more than 3 days starts a new trip.
-3. Tap “Edit” on a trip and choose the transport for each leg and fix places, dates or coordinates.
+3. Tap “Edit” on a trip and choose the transport for each leg and fix places, dates or coordinates. To put photos without date or place on a stop, tap “Add photos” there or drop them onto it.
 4. “Record video”, then save it.
 
 One HTML page, no framework, no build step, no server. Photos and data stay in your browser. Run it locally with `python -m http.server 8000`. Sources and licences are listed above. The code is proprietary (all rights reserved, see `LICENSE`); the third-party files keep their own licences. Fernweh is free and ad-free; if you like it, [buy me a coffee](https://buymeacoffee.com/dennisjunger).
