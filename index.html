@@ -618,11 +618,11 @@ function drawPick(){const w=pc.clientWidth,h=pc.clientHeight,d=Math.min(devicePi
  for(let k=-1;k<2;k++){pq.setTransform(d*s,0,0,d*s,(k*U-x0)*s*d,-y0*s*d);for(const c of world){pq.fillStyle=hit.has(c.n)?L.hit:L.land;for(const r of c.parts){if(r.A+k*U<x0||r.a+k*U>x0+w/s||r.B<y0||r.b>y0+h/s||(r.A-r.a)*s<1)continue;pq.fill(r[lod]);pq.stroke(r[lod])}}}
  base();pk.hits=[];const boxes=[],P=line(),dot=(x,y,r,c)=>{pq.fillStyle=c;pq.beginPath();pq.arc(x,y,r,0,7);pq.fill()};
  pq.lineWidth=4;pq.strokeStyle=L.route;pq.lineCap='round';for(let k=-2;k<3;k++){pq.beginPath();P.forEach(([x,y],i)=>pq[i?'lineTo':'moveTo'](X(x+k*U),Y(y)));pq.stroke()}
- const label=(n,x,y,b)=>{pq.font=`${b?800:600} ${b?15:13}px ${FONT}`;const tw=pq.measureText(n).width,B=[x-14,y-15,x+15+tw,y+15];if(!b&&boxes.some(q=>B[0]<q[2]&&B[2]>q[0]&&B[1]<q[3]&&B[3]>q[1]))return null;boxes.push(B);
+ const label=(n,x,y,b)=>{pq.font=`${b?800:600} ${b?15:13}px ${FONT}`;const tw=pq.measureText(n).width,B=[x-14,y-15,x+15+tw,y+15];if(boxes.some(q=>B[0]<q[2]&&B[2]>q[0]&&B[1]<q[3]&&B[3]>q[1]))return null;boxes.push(B);
   pq.textAlign='left';pq.textBaseline='middle';pq.lineWidth=4;pq.strokeStyle=L.land;pq.fillStyle=$('look').value==='night'?'#fff':L.ink;pq.strokeText(n,x+(b?19:9),y+1);pq.fillText(n,x+(b?19:9),y+1);return B};
  const at=new Map();pk.S.forEach((r,i)=>{const k=(+r.lat).toFixed(2)+','+(+r.lon).toFixed(2);at.has(k)?at.get(k).push(i):at.set(k,[i])});
  const marks=[...at.values()].map(I=>{const x=X(wrapTo(P[I[0]][0],pk.x)),y=Y(P[I[0]][1]);return{I,x,y,on:I.includes(pk.sel)}}).filter(m=>m.x>-20&&m.x<w+20&&m.y>-20&&m.y<h+20).sort((a,b)=>a.on-b.on);
- for(const m of marks)m.box=label(pk.S[m.I[0]].ort||'',m.x,m.y,1);
+ for(const m of[...marks].reverse())m.box=label(pk.S[m.I[0]].ort||'',m.x,m.y,1);
  for(const c of pk.spots){const x=X(wrapTo(c.x,pk.x)),y=Y(c.y);if(x<0||x>w||y<0||y>h||marks.some(m=>Math.hypot(m.x-x,m.y-y)<14))continue;const box=label(c.n,x,y);if(box){dot(x,y,4.5,'#fff');dot(x,y,3,L.ink);pk.hits.push({c,x,y,box})}}
  for(const m of marks){const n=m.on?pk.sel+1:m.I[0]+1;dot(m.x,m.y,m.on?17:14,'#fff');dot(m.x,m.y,m.on?14:11,m.on?L.route:L.ink);pq.font=`800 ${m.on?15:13}px ${FONT}`;pq.textAlign='center';pq.fillStyle='#fff';pq.fillText(n,m.x,m.y+1);pk.hits.push(m)}}
 function pickUI(){const n=pk.S.length,r=pk.S[pk.sel];$('pkok').disabled=n<2;$('pkstop').hidden=!r;
