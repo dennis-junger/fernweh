@@ -64,6 +64,8 @@ select,input:not([type=checkbox],[type=range],[type=color],[type=file]){width:10
 .more::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 .more[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .editor{display:flex;flex-direction:column;padding:4px 0 16px}
+.ed.over{outline:3px dashed var(--red);outline-offset:2px}.shots{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.shots>button{min-height:44px}.shots p{width:100%;font-size:13px;color:var(--soft)}
+.shots .shot{position:relative;width:56px;height:56px;padding:0;background:none}.shot::after{content:"×";position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#000a;color:#fff;font:700 15px/17px sans-serif}.shots canvas{display:block;width:100%;height:100%;max-height:none;box-shadow:none;border-radius:8px;cursor:pointer}
 .ed{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}.ed .w{grid-column:1/-1}.ed label{font-size:13px;color:var(--soft)}.ed input,.ed select{color:var(--ink);font-size:16px;display:block}.ed label.check{font-size:15px}.ed button{align-self:end}
 .editor>label{font-size:13px;color:var(--soft)}.editor>label input{display:block;font-size:16px;color:var(--ink)}.editor>.row{margin-top:12px}.tomap{margin-top:12px}
 summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--soft)}
@@ -152,7 +154,7 @@ header{padding-top:14px}h1{font-size:28px}
 <div role="tabpanel" id="p1" aria-labelledby="tab1">
 <div class="block">
 <button id="addpics" class="drop"><strong data-en="Choose photos">Fotos wählen</strong><span data-en="or drop them here. Date and place are read from your photos. Nothing is uploaded.">oder hierher ziehen. Datum und Ort werden aus deinen Fotos gelesen. Nichts wird hochgeladen.</span></button>
-<input id="picfile" type="file" accept="image/*" multiple hidden>
+<input id="picfile" type="file" accept="image/*" multiple hidden><input id="stopfile" type="file" accept="image/*" multiple hidden>
 <p id="pmsg" role="status"></p>
 <button id="route" class="main" hidden data-en="Build route from photos">Route aus Fotos bauen</button>
 <ul id="pics"></ul>
@@ -330,7 +332,7 @@ const toCSV=ts=>'reise,datum,ort,lat,lon,mittel,art\n'+ts.flatMap(p=>p.stops.map
 function load(text,file='reisen.csv',quiet){
  const say=(m,b)=>{$('msg').textContent=m;$('msg').className=b?'bad':''};
  try{const e=file.split('.').pop().toLowerCase(),rows=/gpx|kml/.test(e)?fromXML(text,file):/json/.test(e)?fromJSON(text,file):fromCSV(text);
-  const{out,bad}=build(rows);trips=out;off.clear();assign();csvText=toCSV(out);$('csv').value=csvText;list();plan();setT(0);store();
+  const{out,bad}=build(rows);follow(trips,out);trips=out;off.clear();assign();csvText=toCSV(out);$('csv').value=csvText;list();plan();setT(0);store();
   if(!quiet)say(`${out.length} ${out.length===1?TR('Reise','trip'):TR('Reisen','trips')} ${TR('geladen','loaded')}.`+(bad.length?` ${TR('Ohne Koordinaten ausgelassen','Skipped without coordinates')}: ${bad.slice(0,4).join(', ')}${bad.length>4?TR(' und weitere',' and more'):''}.`:''),bad.length);return true}
  catch(e){say(e instanceof SyntaxError?TR('Die JSON-Datei ist nicht lesbar.','The JSON file cannot be read.'):e.message,true);return false}}
 
@@ -352,9 +354,20 @@ const dn=s=>s?Date.parse(s)/864e5:NaN;
 function places(){const r=[];trips.forEach((p,pi)=>{let d0='';p.stops.forEach((s,i)=>{if(s.datum)d0=s.datum;s.pics=[];
  if(i&&!s.via){const nx=p.stops.slice(i+1).find(x=>x.datum)?.datum||d0;r.push({s,p,key:pi+':'+i,a:d0,b:nx<d0?d0:nx})}})});return r}
 function score(ph,c){let v=0,ok=false;if(ph.lat!=null){v+=km(ph,c.s);ok=true}const x=dn(ph.d||ph.dw),a=dn(c.a);if(!isNaN(x)&&!isNaN(a)){v+=Math.max(0,a-x,x-dn(c.b))*(ph.d?300:60);ok=true}return ok?v:Infinity}
+/* manual photo assignments hold the stop object; after an edit, follow() links each old stop to its new one */
+const moved=new WeakMap();
+function follow(a,b){const flat=ts=>ts.flatMap(p=>p.stops.map((s,i)=>({s,i,n:p.name}))),B=flat(b),c=[],used=new Set();
+ for(const o of flat(a))for(const n of B){const O=o.s,N=n.s,ort=O.ort&&O.ort===N.ort,xy=O.lat.toFixed(3)===N.lat.toFixed(3)&&O.lon.toFixed(3)===N.lon.toFixed(3),dat=O.datum===N.datum,tr=o.n===n.n;
+  if(ort||xy||tr&&dat&&o.i===n.i)c.push([4*!!ort+4*xy+2*dat+tr-Math.abs(o.i-n.i)/1e4,O,N])}
+ for(const[,O,N]of c.sort((x,y)=>y[0]-x[0]))if(!used.has(O)&&!used.has(N)){used.add(O).add(N);moved.set(O,N)}}
+function shots(){for(const d of document.querySelectorAll('#trips .shots')){const P=(d.stop.pics||[]).filter(x=>x.th);
+ d.replaceChildren(d.firstChild,...P.map((ph,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');b.type='button';b.className='shot';b.disabled=!!rec;b.setAttribute('aria-label',TR('Foto entfernen: ','Remove photo: ')+ph.name);
+  c.width=c.height=112;c.getContext('2d').drawImage(ph.th,0,0,112,112);c.setAttribute('aria-hidden','true');b.append(c);
+  b.onclick=()=>{if(rec)return;run(false);pics=pics.filter(x=>x!==ph);ph.img.close();assign();plan();setT(t);(d.querySelectorAll('.shot')[i]||d.firstChild).focus()};return b}));
+ if(P.length>6){const n=document.createElement('p');n.textContent=TR('Im Video erscheinen nur die ersten 6 Fotos.','Only the first 6 photos appear in the video.');d.append(n)}}}
 function assign(){const C=places();
- for(const ph of pics){let c=ph.manual!=null&&(ph.manual===''?null:C.find(k=>k.key===ph.manual));
-  if(c===undefined||ph.manual==null){const nm=ph.lat==null&&!ph.d&&C.find(k=>k.s.ort&&ph.name.toLowerCase().includes(k.s.ort.toLowerCase()));let best=Infinity;c=nm||null;
+ for(const ph of pics){let m=ph.manual;while(moved.has(m))m=moved.get(m);ph.manual=m;let c=m===''?null:m?C.find(k=>k.s===m):undefined;
+  if(c===undefined){const nm=ph.lat==null&&!ph.d&&C.find(k=>k.s.ort&&ph.name.toLowerCase().includes(k.s.ort.toLowerCase()));let best=Infinity;c=nm||null;
    if(!nm){for(const k of C){const v=score(ph,k);if(v<best){best=v;c=k}}if(best>2500)c=null}}
   ph.at=c?c.key:'';if(c)c.s.pics.push(ph)}
  for(const k of C){k.s.pics.sort((a,b)=>a.t<b.t?-1:1);const sp=$('stock').checked&&stock[(k.s.ort||'').toLowerCase()];if(!k.s.pics.length&&sp?.img)k.s.pics.push(sp)}
@@ -362,13 +375,14 @@ function assign(){const C=places();
  $('route').hidden=pics.filter(p=>p.lat!=null).length<2;
  $('pics').replaceChildren(...pics.map(ph=>{const li=document.createElement('li'),sel=document.createElement('select'),o=new Option(TR('Nicht zeigen','Do not show'),'');sel.append(o);
   for(const k of C)sel.append(new Option(`${k.p.name}: ${k.s.ort||TR('Halt','Stop')}`,k.key));sel.value=ph.at;sel.setAttribute('aria-label',TR('Halt für ','Stop for ')+ph.name);
-  sel.onchange=()=>{ph.manual=sel.value;assign();plan();setT(t)};li.append(ph.th,sel);return li}))}
-async function addPics(files){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|avif)$/i.test(f.name));if(!files.length||rec)return;run(false);let bad=0,i=0;
- for(const f of files){$('pmsg').textContent=TR(`Fotos werden gelesen: ${++i} von ${files.length}`,`Reading photos: ${++i} of ${files.length}`);if(pics.length>=150){bad++;continue}
+  sel.onchange=()=>{ph.manual=sel.value&&C.find(k=>k.key===sel.value).s;assign();plan();setT(t)};li.append(ph.th,sel);return li}));shots()}
+const isPic=f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|avif)$/i.test(f.name);
+async function addPics(files,at){files=[...files].filter(isPic);if(!files.length||rec)return;run(false);let bad=0,i=0;
+ for(const f of files){i++;$('pmsg').textContent=TR(`Fotos werden gelesen: ${i} von ${files.length}`,`Reading photos: ${i} of ${files.length}`);if(pics.length>=150){bad++;continue}
   try{const e=exif(await f.slice(0,1<<18).arrayBuffer());let b=await createImageBitmap(f);const k=Math.min(1,1000/Math.max(b.width,b.height));
    if(k<1){const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();b=await createImageBitmap(c)}
    const th=document.createElement('canvas'),m=Math.min(b.width,b.height);th.width=th.height=240;th.getContext('2d').drawImage(b,(b.width-m)/2,(b.height-m)/2,m,m,0,0,240,240);th.setAttribute('aria-hidden','true');
-   const dw=new Date(f.lastModified).toISOString().slice(0,10);pics.push({img:b,th,name:f.name,lat:e.lat,lon:e.lon,d:e.d||'',dw,t:e.t||dw})}catch(x){bad++}}
+   const dw=new Date(f.lastModified).toISOString().slice(0,10);pics.push({img:b,th,name:f.name,lat:e.lat,lon:e.lon,d:e.d||'',dw,t:e.t||dw,manual:at})}catch(x){bad++}}
  assign();plan();setT(0);if(bad)$('pmsg').textContent+=TR(` ${bad} ${bad===1?'Datei ließ':'Dateien ließen'} sich nicht öffnen.`,` ${bad} ${bad===1?'file':'files'} could not be opened.`)}
 function photo(ph,k,f,a,u,L,w,h,day){const port=h>w,mw=w*(port?.88:.62),mh=h*(port?.58:.72),q=Math.min(mw/ph.img.width,mh/ph.img.height),iw=ph.img.width*q,ih=ph.img.height*q,pd=18*u,bot=78*u,sc=lerp(.82,1,ease(f*6));
  cx.save();cx.globalAlpha=a;cx.translate(w/2,h*.47-(bot-pd)/2);cx.rotate((k%2?1:-1)*.04);cx.scale(sc,sc);cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=40*u;cx.shadowOffsetY=12*u;
@@ -566,7 +580,7 @@ function fromPhotos(){const P=pics.filter(p=>p.lat!=null).sort((a,b)=>a.t<b.t?-1
   const nm0=land?landName(land):TR('Reise','Trip'),name=nm0+(rows.some(r=>r.reise.startsWith(nm0))?' '+(++k):'');cur.forEach(s=>rows.push({reise:name,datum:s.d,ort:nearCity(s.lat,s.lon)||landName(landOf(s))||'',lat:s.lat,lon:s.lon}));cur=[]};
  st.forEach((s,i)=>{const p=st[i-1];if(p&&dn(s.d)-dn(p.e)>3)flush();cur.push(s)});flush();
  const n=rows.length;csvText=toCSV(build(rows).out);load(csvText);trips.forEach(p=>openEd.add(p.name));legs();$('msg').textContent=TR(`Route aus ${P.length} Fotos gebaut: ${n} Halte. Wähle jetzt die Verkehrsmittel.`,`Route built from ${P.length} photos: ${n} stops. Now choose the transport.`);$('legs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
-const openEd=new Set();
+const openEd=new Set();let pickAt;
 const rcsv=R=>'reise,datum,ort,lat,lon,mittel,art\n'+R.flat().map(r=>[esc(String(r.reise)),r.datum||'',esc(String(r.ort||'')),(+r.lat).toFixed(3),(+r.lon).toFixed(3),r.mittel||'',r.art||''].join(',')).join('\n')+'\n';
 function edit(R,msg){const offN=new Set(trips.filter((_,i)=>off.has(i)).map(p=>p.name));if(load(rcsv(R.filter(t=>t.length)),'reisen.csv',true)){off=new Set(trips.map((p,i)=>offN.has(p.name)?i:-1).filter(i=>i>=0));list();plan();setT(0);store();if(msg)$('msg').textContent=msg}}
 const rowsOf=()=>trips.map(p=>p.stops.map(s=>({reise:p.name,datum:s.datum,ort:s.ort,lat:s.lat,lon:s.lon,mittel:s.m||'',art:s.via?'umstieg':''})));
@@ -585,6 +599,11 @@ function legs(){const R=rowsOf();
    box.append(fld(i?`${TR('Halt','Stop')} ${i}`:'Start',o,1),fld(TR('Datum','Date'),dt));
    if(i){const m=el('select');for(const k in MC)m.append(new Option(MN[k],k));m.value=p.stops[i].m||'auto';m.onchange=()=>{r.mittel=m.value;edit(R)};box.append(fld(TR('Verkehrsmittel','Transport'),m))}else box.append(el('span'));
    box.append(fld(TR('Breite','Latitude'),la),fld(TR('Länge','Longitude'),lo));const via=el('input',{type:'checkbox',checked:r.art==='umstieg'});via.onchange=()=>{r.art=via.checked?'umstieg':'';edit(R)};
+   const s=p.stops[i];if(i&&!s.via){const ph=el('button',{type:'button',textContent:TR('Fotos hinzufügen','Add photos')}),sh=el('div',{className:'w shots',stop:s},ph),over=on=>box.classList.toggle('over',on);
+    ph.setAttribute('aria-label',`${ph.textContent}: ${s.ort||TR('Halt','Stop')+' '+i}`);ph.onclick=()=>{pickAt=s;$('stopfile').click()};box.append(sh);
+    box.ondragover=e=>{if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();e.stopPropagation();document.body.classList.remove('drop');over(!rec)};
+    box.ondragleave=e=>{if(!box.contains(e.relatedTarget))over(false)};
+    box.ondrop=e=>{const f=[...e.dataTransfer.files];over(false);if(!f.some(isPic))return;e.preventDefault();e.stopPropagation();document.body.classList.remove('drop');addPics(f,s)}}
    if(i&&i<R[pi].length-1)box.append(el('label',{className:'check'},via,TR('Nur Umstieg','Transfer only')));else box.append(el('span'));box.append(del);d.append(box)});
   const add=el('button',{textContent:TR('Halt hinzufügen','Add stop'),type:'button'}),rm=el('button',{textContent:TR('Reise löschen','Delete trip'),type:'button'});
   add.onclick=()=>{const l=R[pi][R[pi].length-1];R[pi].push({...l,ort:'',art:'',mittel:'auto'});openEd.add(p.name);edit(R,TR('Neuer Halt am Ende. Gib den Ort ein.','New stop at the end. Enter the place.'))};
@@ -592,7 +611,7 @@ function legs(){const R=rowsOf();
   const only=el('button',{textContent:TR('Nur diese Reise abspielen','Play only this trip'),type:'button',className:'quiet'});
   only.onclick=()=>{off=new Set(trips.keys());off.delete(pi);list();plan();setT(0);store();run(true)};
   add.className='quiet';rm.className='quiet';d.append(el('div',{className:'row'},only,add,rm));
-  return el('li',{},el('div',{className:'trip'},el('label',{},c,el('span',{},p.name,el('small',{},`${p.stops.length} ${TR('Halte','stops')} · ${nf(p.km)} km`))),x),d)}))}
+  return el('li',{},el('div',{className:'trip'},el('label',{},c,el('span',{},p.name,el('small',{},`${p.stops.length} ${TR('Halte','stops')} · ${nf(p.km)} km`))),x),d)}));shots()}
 
 /* --- map picker: every tap on the map is a stop --- */
 let pk=null,pkf=0;const pc=$('pkmap'),pq=pc.getContext('2d'),pts=new Map();
@@ -637,11 +656,11 @@ function tapMap(x,y){let best=null,bd=26;for(const q of pk.hits){const b=q.box,d
 function zoomPick(k,x=pk.w/2,y=pk.h/2){const o=pk.s;pk.s=clamp(o*k,Math.max(pk.w,pk.h)/U,40);const q=1/o-1/pk.s;pk.x+=(x-pk.w/2)*q;pk.y+=(y-pk.h/2)*q;paintPick()}
 function closePick(save){const{pi,name,S,dirty}=pk;pk=null;pts.clear();$('pk').close();if(!save||!dirty||S.length<2)return;const R=rowsOf();pi<0?R.push(S):R[pi]=S;openEd.add(name);
  edit(R,TR(`„${name}“ übernommen: ${S.length} Halte.`,`“${name}” saved: ${S.length} stops.`));const i=trips.findIndex(p=>p.name===name);setT(segs.find(g=>g.p===trips[i])?.t0||0);$('trips').children[i]?.scrollIntoView({block:'start'})}
-const mid=()=>{const a=[...pts.values()],n=a.length;return{x:a.reduce((v,p)=>v+p.x,0)/n,y:a.reduce((v,p)=>v+p.y,0)/n,d:n>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};let moved=false;
-pc.onpointerdown=e=>{if(e.button)return;try{pc.setPointerCapture(e.pointerId)}catch(x){}if(!pts.size)moved=false;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY,x0:e.offsetX,y0:e.offsetY});if(pts.size>1)moved=true};
-pc.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||!pk)return;if(!moved&&Math.hypot(e.offsetX-p.x0,e.offsetY-p.y0)<8)return;moved=true;const a=mid();p.x=e.offsetX;p.y=e.offsetY;const b=mid();
+const mid=()=>{const a=[...pts.values()],n=a.length;return{x:a.reduce((v,p)=>v+p.x,0)/n,y:a.reduce((v,p)=>v+p.y,0)/n,d:n>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};let dragged=false;
+pc.onpointerdown=e=>{if(e.button)return;try{pc.setPointerCapture(e.pointerId)}catch(x){}if(!pts.size)dragged=false;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY,x0:e.offsetX,y0:e.offsetY});if(pts.size>1)dragged=true};
+pc.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||!pk)return;if(!dragged&&Math.hypot(e.offsetX-p.x0,e.offsetY-p.y0)<8)return;dragged=true;const a=mid();p.x=e.offsetX;p.y=e.offsetY;const b=mid();
  pk.x-=(b.x-a.x)/pk.s;pk.y-=(b.y-a.y)/pk.s;a.d&&b.d?zoomPick(b.d/a.d,b.x,b.y):paintPick()};
-pc.onpointerup=e=>{if(pts.delete(e.pointerId)&&!moved&&pk)tapMap(e.offsetX,e.offsetY)};pc.onpointercancel=e=>{pts.delete(e.pointerId);moved=true};
+pc.onpointerup=e=>{if(pts.delete(e.pointerId)&&!dragged&&pk)tapMap(e.offsetX,e.offsetY)};pc.onpointercancel=e=>{pts.delete(e.pointerId);dragged=true};
 pc.addEventListener('wheel',e=>{e.preventDefault();zoomPick(Math.exp(-clamp(e.deltaY,-120,120)/300),e.offsetX,e.offsetY)},{passive:false});
 new ResizeObserver(paintPick).observe(pc);$('pkin').onclick=()=>zoomPick(1.8);$('pkout').onclick=()=>zoomPick(1/1.8);
 $('pkx').onclick=()=>closePick(false);$('pkok').onclick=()=>closePick(true);$('pk').oncancel=e=>{e.preventDefault();if(pk)closePick(true)};$('pk').onclose=()=>{if(pk)closePick(true)};/* the phone's back gesture keeps the stops */
@@ -707,8 +726,8 @@ $('credit').onclick=async()=>{try{await navigator.clipboard.writeText(credit);$(
 $('songpick').onchange=e=>{const v=e.target.value;setSong(SONGS[+v]);try{localStorage.setItem('reisekarte-songpick',v)}catch(x){}};
 $('lang').onclick=()=>{EN=!EN;try{localStorage.setItem('fernweh-lang',EN?'en':'de')}catch(e){}lang();list();$('legend').replaceChildren(...Object.keys(MC).map(k=>{const li=document.createElement('li'),i=document.createElement('i');i.style.background=MC[k];li.append(i,MN[k]);return li}));$('play').textContent=playing?'Pause':TR('Abspielen','Play');$('msg').textContent=$('rmsg').textContent='';songUI();assign();draw()};
 $('route').onclick=()=>{run(false);fromPhotos()};$('addpics').onclick=()=>$('picfile').click();
-$('picfile').onchange=e=>{addPics(e.target.files);e.target.value=''};$('clearpics').onclick=()=>{run(false);pics.forEach(p=>p.img.close());pics=[];assign();plan();setT(0)};
-const take=async fs=>{const f=fs[0];if(!f||rec)return;if(/^audio\//.test(f.type)||/\.(mp3|m4a|wav|aac|ogg)$/i.test(f.name)){tab(2);ownName=f.name;credit='';return setSong(f)}tab(0);if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|avif)$/i.test(f.name))return addPics(fs);run(false);load(await f.text(),f.name)};
+$('picfile').onchange=e=>{addPics(e.target.files);e.target.value=''};$('stopfile').onchange=e=>{addPics(e.target.files,pickAt);e.target.value=''};$('clearpics').onclick=()=>{run(false);pics.forEach(p=>p.img.close());pics=[];assign();plan();setT(0)};
+const take=async fs=>{const f=fs[0];if(!f||rec)return;if(/^audio\//.test(f.type)||/\.(mp3|m4a|wav|aac|ogg)$/i.test(f.name)){tab(2);ownName=f.name;credit='';return setSong(f)}tab(0);if(isPic(f))return addPics(fs);run(false);load(await f.text(),f.name)};
 $('file').onchange=e=>{take([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');take([...e.dataTransfer.files])});
