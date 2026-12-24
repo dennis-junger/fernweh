@@ -23,6 +23,13 @@ London,2026-09-29,London,51.507,-0.128,flug,
 
 `mittel` ist das Verkehrsmittel, mit dem du am Halt ankommst. `umstieg` in `art` blendet den Halt aus. Für größere Städte dürfen `lat` und `lon` leer bleiben.
 
+## Musik
+
+- Eingebaut: „Auld Lang Syne“ und „Fluffing a Duck“, oder eine eigene Datei (MP3, M4A, WAV).
+- Suche: [Openverse](https://openverse.org), ohne Konto und Schlüssel. Gezeigt werden nur CC0, gemeinfreie Titel und CC BY, weil NC, ND und SA das Schneiden oder die freie Nutzung im Video einschränken. Die Namensnennung lässt sich kopieren.
+- Bekannte Songs: Video ohne Musik speichern und den Song beim Posten in Instagram oder TikTok hinzufügen.
+- Spotify geht nicht: Die [Entwicklerregeln](https://developer.spotify.com/policy) verbieten es, Aufnahmen mit Bildern zu synchronisieren.
+
 ## Unterstützen
 
 Fernweh ist kostenlos und werbefrei. Wer mag, gibt mir einen Kaffee aus: [Buy me a coffee](https://buymeacoffee.com/dennisjunger).
